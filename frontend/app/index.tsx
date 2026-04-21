@@ -40,7 +40,13 @@ export default function Landing() {
   });
 
   useEffect(() => {
-    if (isAuthenticated) router.replace('/(tabs)/home');
+    if (!isAuthenticated) return;
+    // Defer navigation to after the root layout has mounted (fixes "Attempted to
+    // navigate before mounting the Root Layout component" on native Expo Go).
+    const id = setTimeout(() => {
+      try { router.replace('/(tabs)/home'); } catch { /* navigator not ready */ }
+    }, 0);
+    return () => clearTimeout(id);
   }, [isAuthenticated]);
 
   const changeLang = (l: Lang) => {
