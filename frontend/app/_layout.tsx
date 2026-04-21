@@ -6,7 +6,7 @@ import { useStore } from '../src/store';
 import i18n from '../src/i18n';
 
 export default function RootLayout() {
-  const language = useStore((s) => s.language);
+  const { language } = useStore();
 
   useEffect(() => {
     if (i18n.language !== language) {

@@ -6,7 +6,7 @@ import { colors } from '../../src/theme';
 
 export default function TabsLayout() {
   const router = useRouter();
-  const isAuthenticated = useStore((s) => s.isAuthenticated);
+  const { isAuthenticated } = useStore();
 
   useEffect(() => {
     if (!isAuthenticated) router.replace('/');
