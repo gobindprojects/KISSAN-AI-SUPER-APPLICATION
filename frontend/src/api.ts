@@ -58,13 +58,24 @@ export const api = {
   getBookings: (user_id: string) => request<any[]>(`/bookings/${user_id}`),
 
   // schemes
-  schemes: (params: { state?: string; land?: number; crops?: string; category?: string }) => {
+  schemes: (params: { state?: string; land?: number; crops?: string; category?: string; level?: string; district?: string }) => {
     const q = new URLSearchParams();
     if (params.state) q.set('state', params.state);
     if (params.land !== undefined) q.set('land', String(params.land));
     if (params.crops) q.set('crops', params.crops);
     if (params.category) q.set('category', params.category);
+    if (params.level) q.set('level', params.level);
+    if (params.district) q.set('district', params.district);
     return request<any[]>(`/schemes?${q.toString()}`);
+  },
+
+  // regions / best crops
+  states: () => request<string[]>(`/regions/states`),
+  districts: (state: string) => request<string[]>(`/regions/districts/${encodeURIComponent(state)}`),
+  bestCrops: (state: string, district?: string, language = 'pa') => {
+    const q = new URLSearchParams({ state, language });
+    if (district) q.set('district', district);
+    return request<any>(`/best-crops?${q.toString()}`);
   },
 
   // community

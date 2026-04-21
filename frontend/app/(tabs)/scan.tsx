@@ -162,8 +162,31 @@ export default function ScanScreen() {
                   </Text>
                 </View>
 
+                {result.symptoms ? (
+                  <View style={styles.infoCard}>
+                    <Text style={styles.infoTitle}>🔍 {t('scan2.symptoms')}</Text>
+                    <Text style={styles.infoText}>{result.symptoms}</Text>
+                  </View>
+                ) : null}
+                {result.causes ? (
+                  <View style={styles.infoCard}>
+                    <Text style={styles.infoTitle}>⚠️ {t('scan2.causes')}</Text>
+                    <Text style={styles.infoText}>{result.causes}</Text>
+                  </View>
+                ) : null}
+
                 <RemedyCard Icon={Leaf} title={t('scan.organic')} color={colors.primary} text={result.organic} />
                 <RemedyCard Icon={FlaskConical} title={t('scan.chemical')} color={colors.info} text={result.chemical} />
+
+                {(result.product_alternatives || []).length > 0 ? (
+                  <View style={styles.infoCard}>
+                    <Text style={styles.infoTitle}>🏪 {t('scan2.products')}</Text>
+                    {result.product_alternatives.map((p: string, i: number) => (
+                      <Text key={i} style={styles.productItem}>• {p}</Text>
+                    ))}
+                  </View>
+                ) : null}
+
                 <RemedyCard Icon={Shield} title={t('scan.prevention')} color={colors.warning} text={result.prevention} />
 
                 {(result.steps || []).length > 0 && (
@@ -184,6 +207,16 @@ export default function ScanScreen() {
                     <View style={{ flex: 1 }}>
                       <Text style={styles.yieldTitle}>{t('scan2.yieldImpact')}</Text>
                       <Text style={styles.yieldText}>{result.yield_impact}</Text>
+                    </View>
+                  </View>
+                ) : null}
+
+                {result.economic_impact ? (
+                  <View style={[styles.yieldCard, { backgroundColor: '#FEF3C7' }]}>
+                    <Text style={{ fontSize: 20 }}>💸</Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.yieldTitle, { color: '#92400E' }]}>{t('scan2.economic')}</Text>
+                      <Text style={[styles.yieldText, { color: '#78350F' }]}>{result.economic_impact}</Text>
                     </View>
                   </View>
                 ) : null}
@@ -287,6 +320,10 @@ const styles = StyleSheet.create({
   resetBtnText: { color: colors.primary, fontWeight: '700' },
 
   stepsCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: 10, ...shadows.soft, borderLeftWidth: 3, borderLeftColor: colors.primary },
+  infoCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: 10, ...shadows.soft },
+  infoTitle: { ...font.h3, fontSize: 14, marginBottom: 6 },
+  infoText: { fontSize: 13, color: colors.textSecondary, lineHeight: 19 },
+  productItem: { fontSize: 13, color: colors.textPrimary, paddingVertical: 3, fontWeight: '500' },
   stepsTitle: { ...font.h3, fontSize: 14, marginBottom: 10 },
   stepRow: { flexDirection: 'row', gap: 10, paddingVertical: 6, alignItems: 'flex-start' },
   stepNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },

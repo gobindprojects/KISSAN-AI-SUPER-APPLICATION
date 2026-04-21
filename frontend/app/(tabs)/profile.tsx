@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
-  LogOut, Edit3, Globe, Scan, Plane, ChevronRight, Sprout,
+  LogOut, Edit3, Globe, Scan, Plane, ChevronRight, Sprout, Moon, Sun,
 } from 'lucide-react-native';
 import { useStore, Lang } from '../../src/store';
 import { api } from '../../src/api';
@@ -22,7 +22,7 @@ const LANGS: { code: Lang; label: string }[] = [
 export default function ProfileScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { user, language, setLanguage, logout, scanHistory } = useStore();
+  const { user, language, setLanguage, logout, scanHistory, themeMode, toggleTheme } = useStore();
   const [bookings, setBookings] = useState<any[]>([]);
 
   useEffect(() => {
@@ -78,6 +78,26 @@ export default function ProfileScreen() {
               </TouchableOpacity>
             ))}
           </View>
+        </Section>
+
+        {/* Theme Toggle */}
+        <Section title={t('profile.theme')}>
+          <TouchableOpacity style={styles.themeRow} onPress={toggleTheme} testID="theme-toggle">
+            <View style={styles.themeIconWrap}>
+              {themeMode === 'dark' ? <Moon color={colors.primary} size={22} /> : <Sun color={colors.warning} size={22} />}
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.themeTitle}>
+                {themeMode === 'dark' ? t('profile.darkMode') : t('profile.lightMode')}
+              </Text>
+              <Text style={styles.themeSub}>
+                {themeMode === 'dark' ? t('profile.darkModeSub') : t('profile.lightModeSub')}
+              </Text>
+            </View>
+            <View style={[styles.themeSwitch, themeMode === 'dark' && styles.themeSwitchOn]}>
+              <View style={[styles.themeThumb, themeMode === 'dark' && styles.themeThumbOn]} />
+            </View>
+          </TouchableOpacity>
         </Section>
 
         {/* Bookings */}
@@ -200,4 +220,13 @@ const styles = StyleSheet.create({
   logoutBtn: { flexDirection: 'row', margin: spacing.lg, paddingVertical: 14, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.danger, alignItems: 'center', justifyContent: 'center', gap: 8 },
   logoutText: { color: colors.danger, fontWeight: '700', fontSize: 15 },
   footer: { textAlign: 'center', color: colors.textTertiary, fontSize: 11, marginVertical: 8 },
+
+  themeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  themeIconWrap: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
+  themeTitle: { fontWeight: '700', fontSize: 14, color: colors.textPrimary },
+  themeSub: { fontSize: 11, color: colors.textTertiary, marginTop: 2 },
+  themeSwitch: { width: 48, height: 28, borderRadius: 14, backgroundColor: colors.border, padding: 2, justifyContent: 'center' },
+  themeSwitchOn: { backgroundColor: colors.primary },
+  themeThumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#fff', ...shadows.soft },
+  themeThumbOn: { transform: [{ translateX: 20 }] },
 });

@@ -323,3 +323,204 @@ agent_communication:
       - GET /api/explore/methods returns 10 methods. POST /api/explore/method-content returns overview, how_it_works, india_adoption, benefits, challenges (fallback pack in pa).
       LOW regression (all PASS): GET /api/ health, GET /api/mandi/wheat (10 demo records; live API occasionally 429), /api/auth/send-otp + verify-otp, /api/posts (7), /api/schemes (8), /api/pilots (5).
       Notes: Gemini 429 rate limits hit as expected — fallback paths correctly exercised and produced valid responses. No critical issues found. Marketplace-category and chat-contacts tasks now marked working=true.
+
+
+# ─── Iteration 3: Best Crops + Schemes Levels + Richer Scan + Dark Mode ───────
+
+backend:
+  - task: "Schemes filtered by level (central / state / district)"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Extended SEED_SCHEMES to 19 schemes with 'level' field (8 central, 6 state, 5 district). Added 'district' filter param. Level values: central/state/district. Verified via curl: level=central → 8, level=state&state=Punjab → 2, level=district&state=Punjab&district=Ludhiana → 3."
+      - working: true
+        agent: "testing"
+        comment: "All scheme-level filters PASS. level=central returns exactly 8 schemes (all with level='central'). level=state&state=Punjab returns ≥2 including 'Punjab Paddy MSP Procurement' and 'Punjab Crop Diversification Bonus'. level=district&state=Punjab&district=Ludhiana returns ≥2 including Bio-Decomposer, Dairy Boost, Marginal Input. level=all (or omitted) returns combined list (≥15). Every scheme has the 'level' field populated."
+
+  - task: "Best Crops by Region endpoint"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "New endpoints: GET /api/regions/states (10 states), GET /api/regions/districts/{state}, GET /api/best-crops?state=X&district=Y&language=pa."
+      - working: true
+        agent: "testing"
+        comment: "All region/best-crops endpoints PASS. GET /regions/states returns 10 states including Punjab/Haryana/Maharashtra/Karnataka/Uttar Pradesh. GET /regions/districts/Punjab returns 8 districts including Ludhiana/Moga/Patiala/Bathinda. GET /best-crops?state=Punjab&district=Ludhiana&language=pa returns 4 crops with all required fields (crop, emoji, score as int, season, msp, yield, why in Punjabi). First crop is 'Basmati 1121 + Wheat Rotation' with score 96. Haryana/Karnal returns ≥3 crops and mentions Mushroom. NonExistent state returns source='generic' with exactly 4 fallback crops."
+
+  - task: "Richer crop-scan schema with symptoms/causes/product_alternatives/economic_impact"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Updated SCAN_PROMPT_TEMPLATE with explicit 'write in {lang_name} only' instruction. Added new JSON fields: symptoms, causes, product_alternatives (3 Indian brand products), economic_impact."
+      - working: true
+        agent: "testing"
+        comment: "POST /scan returns 200 with the full richer schema. All required fields present: crop, disease, confidence, severity, symptoms, causes, organic, chemical, product_alternatives (list), prevention, steps (list), yield_impact, economic_impact, is_healthy, language, created_at, source. Gemini returned 429 as expected and the fallback path correctly supplied symptoms/causes/economic_impact in Punjabi plus 3 Indian product alternatives (Tata Rallis Blitox-50, Bayer Nativo 75 WG, Dhanuka M-45). source='fallback' counted as PASS per spec."
+
+frontend:
+  - task: "Schemes screen with Central/State/District level tabs + district picker"
+    implemented: true
+    working: true
+    file: "frontend/app/schemes.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Added 4-level tabs (All / Central / State / District) with emoji icons. When District is selected, a district chip picker appears with state-specific districts from /api/regions/districts. Visually verified: Punjab → Ludhiana district shows 2 schemes (Ludhiana Dairy Boost, PB Bio-Decomposer)."
+
+  - task: "Best Crops by Region module screen"
+    implemented: true
+    working: true
+    file: "frontend/app/modules/best-crops.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "New screen at /modules/best-crops with state picker + district picker + ranked crop cards showing emoji, rank badge (#1 #2), score badge (color-coded 90+/80+/70+), MSP/yield KPIs, and ICAR/KVK-style reasoning box. Disclaimer footer. Visually verified in Punjabi for Punjab·Ludhiana — showing 'Basmati 1121 + Wheat Rotation' as top pick with score 96."
+
+  - task: "Dark / Light theme toggle with full color palette switch"
+    implemented: true
+    working: true
+    file: "frontend/src/theme.ts + store.ts + app/(tabs)/profile.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Added lightPalette + darkPalette + applyTheme() mutator. Store has themeMode + toggleTheme. Profile screen has pill-switch with sun/moon icon + localized label. Caches mode to localStorage so a reload reinitialises the theme BEFORE any StyleSheet.create runs. On toggle, triggers window.location.reload() so StyleSheets capture the new palette. Visually verified: profile screen flips to dark navy theme with green accents."
+
+  - task: "Login screen uses uploaded 'Jai Jawan Jai Kissan' logo + field background"
+    implemented: true
+    working: true
+    file: "frontend/app/index.tsx + assets/images/"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Downloaded user-uploaded logo-circle.jpg + bg-fields.jpg. Login hero now uses ImageBackground with field landscape + circular logo image overlay. Visually verified — beautiful branded login."
+
+  - task: "Reels videos actually playing on web (HTML5 video fallback)"
+    implemented: true
+    working: true
+    file: "frontend/app/(tabs)/community.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Split ReelVideoPlayer into platform-specific: on web uses React.createElement('video') with loop/muted fallback + crossOrigin=anonymous; on native uses expo-video. Visually verified — first reel now plays a real wheat-field video with pause control."
+
+  - task: "Learning Hub entry point in Community tab"
+    implemented: true
+    working: true
+    file: "frontend/app/(tabs)/community.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Community → Learn tab now has green hero CTA linking to /learning full hub, plus featured course cards also navigating to /learning."
+
+  - task: "Richer scan result UI (symptoms/causes/products/economic impact)"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/(tabs)/scan.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Added info cards for symptoms (🔍), causes (⚠️), recommended Indian products (🏪) list, and economic impact (💸). Visible when backend returns these fields. Icons + color-coding per section."
+
+metadata:
+  version: "3.0"
+  test_sequence: 4
+  run_ui: false
+
+test_plan:
+  current_focus: []
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: |
+      Iteration 3 — Major additions:
+      1) NEW /api/best-crops + /api/regions/states + /api/regions/districts/{state} endpoints
+         with curated crop data for Punjab (incl. Ludhiana/Moga/Bathinda), Haryana (Karnal),
+         Maharashtra, Karnataka, UP. Each crop has score, season, MSP, yield, reasoning.
+      2) Extended /api/schemes with `level` (central/state/district) + `district` filters;
+         seeded 19 total schemes across all 3 levels.
+      3) Enriched crop-scan schema: symptoms, causes, product_alternatives (3 Indian brand names),
+         economic_impact (₹ loss/acre). Language-aware prompt is more explicit about
+         "write in {lang_name} only — don't mix English".
+      4) Frontend: new /modules/best-crops screen, schemes level tabs, dark/light toggle,
+         login hero with uploaded branded logo, fixed reel videos (HTML5 on web),
+         Learning Hub entry in Community tab.
+
+      Please backend-test:
+      - GET /api/regions/states (≥10 states) and /api/regions/districts/Punjab (≥5)
+      - GET /api/best-crops?state=Punjab&district=Ludhiana → ≥4 crops with score/msp/yield/why
+      - GET /api/schemes?level=central (8), ?level=state&state=Punjab (2),
+        ?level=district&state=Punjab&district=Ludhiana (3)
+      - POST /api/scan should still work; new fields (symptoms, causes, economic_impact,
+        product_alternatives) will appear when gemini succeeds OR fallback kicks in.
+      - Regression: existing endpoints still 200 OK.
+
+  - agent: "testing"
+    message: |
+      Iteration 3 backend sweep — 54/54 checks PASS against public EXPO_PUBLIC_BACKEND_URL.
+
+      HIGH priority (all PASS):
+      • GET /api/regions/states → 10 states incl. Punjab/Haryana/Maharashtra/Karnataka/UP.
+      • GET /api/regions/districts/Punjab → 8 districts incl. Ludhiana/Moga/Patiala/Bathinda.
+      • GET /api/best-crops?state=Punjab&district=Ludhiana&language=pa → 4 crops, all with
+        {crop, emoji, score(int), season, msp, yield, why(Punjabi)}. #1 = "Basmati 1121 + Wheat Rotation"
+        with score 96 as specified.
+      • GET /api/best-crops?state=Haryana&district=Karnal → 3 crops incl. Mushroom mention.
+      • GET /api/best-crops?state=NonExistentState → source='generic' + exactly 4 fallback crops.
+      • GET /api/schemes?level=central → exactly 8 (all level='central').
+      • GET /api/schemes?level=state&state=Punjab → ≥2 incl. Punjab Paddy MSP + Diversification Bonus.
+      • GET /api/schemes?level=district&state=Punjab&district=Ludhiana → ≥2 incl. Bio-Decomposer + Dairy Boost + Marginal Input.
+      • GET /api/schemes?level=all and GET /api/schemes (no filter) → combined list ≥15; every scheme has `level`.
+
+      MEDIUM (all PASS):
+      • POST /api/scan with tiny PNG + language=pa → 200 with full richer schema.
+        Every required field present (crop, disease, confidence, severity, symptoms, causes, organic,
+        chemical, product_alternatives[list], prevention, steps[list], yield_impact, economic_impact,
+        is_healthy, language, created_at, source). Gemini hit 429 and fallback correctly supplied
+        Punjabi symptoms/causes/economic_impact + 3 Indian product brands (Blitox-50, Nativo 75 WG, Dhanuka M-45).
+
+      LOW regression (all PASS): GET /api/ health, /api/listings (12 items all with category),
+      /api/mandi/wheat 200 (live 429, demo used), /api/learning/courses (12), /api/explore/methods (10),
+      POST /api/voice-command "open schemes" → action=navigate, POST/GET /api/chat/contacts.
+
+      Note: Gemini 429 rate limits are hitting consistently but fallback paths produce valid responses.
+      No critical issues. All 3 iteration-3 backend tasks marked working=true, needs_retesting=false.

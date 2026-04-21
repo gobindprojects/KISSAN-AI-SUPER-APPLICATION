@@ -18,8 +18,9 @@ import { colors, radius, spacing, shadows, font } from '../../src/theme';
 const QUICK_ACTIONS = [
   { key: 'scanCrop', route: '/(tabs)/scan', Icon: Scan, color: '#15803D' },
   { key: 'mandi', route: '/(tabs)/market', Icon: LineChart, color: '#0EA5E9' },
+  { key: 'bestCrops', route: '/modules/best-crops', Icon: TrendingUp, color: '#F59E0B', labelKey: 'bestCrops.title' },
   { key: 'drone', route: '/drone-booking', Icon: Plane, color: '#8B5CF6' },
-  { key: 'schemes', route: '/schemes', Icon: FileText, color: '#F59E0B' },
+  { key: 'schemes', route: '/schemes', Icon: FileText, color: '#14B8A6' },
   { key: 'learning', route: '/learning', Icon: BookOpen, color: '#10B981', labelKey: 'learning.title' },
   { key: 'explore', route: '/explore', Icon: Globe, color: '#EC4899', labelKey: 'explore.title' },
   { key: 'chat', route: '/chat', Icon: MessageCircle, color: '#6366F1', labelKey: 'chat.title' },
@@ -27,7 +28,6 @@ const QUICK_ACTIONS = [
   { key: 'waste', route: '/modules/waste', Icon: Recycle, color: '#84CC16' },
   { key: 'precision', route: '/modules/precision', Icon: Target, color: '#F97316' },
   { key: 'advisory', route: '/modules/advisory', Icon: CloudSun, color: '#EAB308' },
-  { key: 'pest', route: '/coming-soon?module=pest', Icon: Bug, color: '#EF4444' },
 ];
 
 type Task = { icon: string; text: string; priority: string };

@@ -13,14 +13,23 @@ import { INDIAN_STATES } from '../src/crops';
 import { colors, radius, spacing, shadows, font } from '../src/theme';
 
 const CATEGORIES = ['all', 'insurance', 'credit', 'subsidy', 'equipment', 'market'];
+const LEVELS: { key: string; emoji: string }[] = [
+  { key: 'all', emoji: '🎯' },
+  { key: 'central', emoji: '🏛️' },
+  { key: 'state', emoji: '🗺️' },
+  { key: 'district', emoji: '📍' },
+];
 
 export default function SchemesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { user } = useStore();
   const [state, setState] = useState(user?.state || 'Punjab');
+  const [district, setDistrict] = useState<string>('');
+  const [districts, setDistricts] = useState<string[]>([]);
   const [land, setLand] = useState(String(user?.farmSize || 5));
   const [category, setCategory] = useState('all');
+  const [level, setLevel] = useState('all');
   const [schemes, setSchemes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,7 +39,8 @@ export default function SchemesScreen() {
       const res = await api.schemes({
         state, land: parseFloat(land) || 0,
         crops: (user?.crops || []).join(','),
-        category,
+        category, level: level === 'all' ? undefined : level,
+        district: district || undefined,
       });
       setSchemes(res);
     } catch {
@@ -40,7 +50,11 @@ export default function SchemesScreen() {
     }
   };
 
-  useEffect(() => { load(); }, [state, land, category]);
+  useEffect(() => { load(); }, [state, land, category, level, district]);
+  useEffect(() => {
+    api.districts(state).then(setDistricts).catch(() => setDistricts([]));
+    setDistrict('');
+  }, [state]);
 
   const catColor = (c: string) => ({
     insurance: colors.info, credit: colors.primary, subsidy: colors.warning,
@@ -58,6 +72,21 @@ export default function SchemesScreen() {
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+        {/* Level tabs */}
+        <View style={styles.levelTabs}>
+          {LEVELS.map((l) => (
+            <TouchableOpacity
+              key={l.key}
+              style={[styles.levelTab, level === l.key && styles.levelTabActive]}
+              onPress={() => setLevel(l.key)}
+              testID={`level-${l.key}`}
+            >
+              <Text style={[styles.levelEmoji]}>{l.emoji}</Text>
+              <Text style={[styles.levelTabText, level === l.key && styles.levelTabTextActive]}>{t(`schemes.level.${l.key}`)}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
         <View style={styles.filters}>
           <Text style={styles.label}>{t('schemes.state')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -71,6 +100,30 @@ export default function SchemesScreen() {
               </TouchableOpacity>
             ))}
           </ScrollView>
+
+          {level === 'district' && districts.length > 0 && (
+            <>
+              <Text style={styles.label}>{t('schemes.district')}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <TouchableOpacity
+                  style={[styles.chip, district === '' && styles.chipActive]}
+                  onPress={() => setDistrict('')}
+                >
+                  <Text style={[styles.chipText, district === '' && { color: '#fff' }]}>{t('schemes.allDistricts')}</Text>
+                </TouchableOpacity>
+                {districts.map((d) => (
+                  <TouchableOpacity
+                    key={d}
+                    style={[styles.chip, district === d && styles.chipActive]}
+                    onPress={() => setDistrict(d)}
+                    testID={`district-${d}`}
+                  >
+                    <Text style={[styles.chipText, district === d && { color: '#fff' }]}>{d}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </>
+          )}
 
           <Text style={styles.label}>{t('schemes.landSize')}</Text>
           <TextInput
@@ -172,4 +225,11 @@ const styles = StyleSheet.create({
   docsText: { fontSize: 11, color: colors.textSecondary },
   applyBtn: { flexDirection: 'row', backgroundColor: colors.primary, padding: 12, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', gap: 6 },
   applyText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+
+  levelTabs: { flexDirection: 'row', gap: 6, paddingHorizontal: spacing.lg, marginBottom: spacing.sm },
+  levelTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 10, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  levelTabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  levelEmoji: { fontSize: 14 },
+  levelTabText: { fontSize: 11, fontWeight: '700', color: colors.textSecondary },
+  levelTabTextActive: { color: '#fff' },
 });

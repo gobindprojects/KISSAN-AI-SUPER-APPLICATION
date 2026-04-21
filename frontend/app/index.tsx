@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView,
-  KeyboardAvoidingView, Platform, ActivityIndicator, Alert,
+  KeyboardAvoidingView, Platform, ActivityIndicator, Alert, Image, ImageBackground,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Leaf, Sprout, ChevronRight, Check } from 'lucide-react-native';
+import { ChevronRight, Check, Sprout } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useStore, Lang, Role } from '../src/store';
@@ -173,14 +173,18 @@ export default function Landing() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          {/* Logo / Hero */}
-          <View style={styles.hero}>
-            <View style={styles.logoCircle}>
-              <Leaf color="#fff" size={34} strokeWidth={2.5} />
+          {/* Logo / Hero with field background */}
+          <ImageBackground
+            source={require('../assets/images/bg-fields.jpg')}
+            style={styles.heroBg}
+            imageStyle={{ borderRadius: radius.xl, opacity: 0.9 }}
+          >
+            <View style={styles.heroOverlay}>
+              <Image source={require('../assets/images/logo-circle.jpg')} style={styles.logoImg} resizeMode="cover" />
+              <Text style={styles.appNameHero}>{t('app.name')}</Text>
+              <Text style={styles.taglineHero}>{t('app.tagline')}</Text>
             </View>
-            <Text style={styles.appName}>{t('app.name')}</Text>
-            <Text style={styles.tagline}>{t('app.tagline')}</Text>
-          </View>
+          </ImageBackground>
 
           {/* Language picker — inline on page */}
           <View style={styles.langRow} testID="language-picker">
@@ -375,6 +379,11 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   scroll: { padding: spacing.lg, paddingBottom: spacing.xxl },
   hero: { alignItems: 'center', marginTop: spacing.md, marginBottom: spacing.xl },
+  heroBg: { height: 180, justifyContent: 'center', alignItems: 'center', marginHorizontal: 0, marginTop: spacing.sm, marginBottom: spacing.xl, borderRadius: radius.xl, overflow: 'hidden' },
+  heroOverlay: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.35)' },
+  logoImg: { width: 80, height: 80, borderRadius: 40, borderWidth: 3, borderColor: '#fff', marginBottom: 10 },
+  appNameHero: { fontSize: 26, fontWeight: '800', color: '#fff', letterSpacing: -0.5, textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 6 },
+  taglineHero: { fontSize: 13, color: '#FEF3C7', fontWeight: '600', marginTop: 4, textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
   logoCircle: {
     width: 72, height: 72, borderRadius: 36, backgroundColor: colors.primary,
     alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md,

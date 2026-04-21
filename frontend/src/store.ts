@@ -2,9 +2,22 @@
 // Replaces zustand which has `import.meta` incompatible with Metro web bundle.
 import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { applyTheme, ThemeMode as ApplyThemeMode } from './theme';
+void ApplyThemeMode;
+
+// Synchronously apply cached theme from localStorage (web) BEFORE any StyleSheet.create runs
+try {
+  if (typeof (globalThis as any).localStorage !== 'undefined') {
+    const cached = (globalThis as any).localStorage.getItem('kissan-ai:themeMode');
+    if (cached === 'dark' || cached === 'light') {
+      applyTheme(cached);
+    }
+  }
+} catch { /* ignore */ }
 
 export type Role = 'farmer' | 'buyer' | 'retailer' | 'fpo' | 'officer' | 'pilot';
 export type Lang = 'en' | 'hi' | 'pa';
+export type ThemeMode = 'light' | 'dark';
 
 export type User = {
   id: string;
@@ -43,12 +56,14 @@ type State = {
   user: User | null;
   isAuthenticated: boolean;
   language: Lang;
+  themeMode: ThemeMode;
   weatherLocation: WeatherLocation;
   scanHistory: ScanRecord[];
 };
 
 const initial: State = {
   userId: null, user: null, isAuthenticated: false, language: 'pa',
+  themeMode: 'light',
   weatherLocation: { name: 'Ludhiana, Punjab', lat: 30.901, lon: 75.857 },
   scanHistory: [],
 };
@@ -85,6 +100,7 @@ function setState(patch: Partial<State>) {
     /* ignore */
   } finally {
     hydrated = true;
+    applyTheme(state.themeMode);
     emit();
   }
 })();
@@ -103,6 +119,31 @@ export const actions = {
     if (state.user) setState({ user: { ...state.user, ...patch } });
   },
   setWeatherLocation: (loc: WeatherLocation) => setState({ weatherLocation: loc }),
+  setThemeMode: (mode: ThemeMode) => {
+    applyTheme(mode);
+    try {
+      if (typeof (globalThis as any).localStorage !== 'undefined') {
+        (globalThis as any).localStorage.setItem('kissan-ai:themeMode', mode);
+      }
+    } catch { /* ignore */ }
+    setState({ themeMode: mode });
+    if (typeof (globalThis as any).window !== 'undefined' && (globalThis as any).window.location) {
+      setTimeout(() => { try { (globalThis as any).window.location.reload(); } catch { /* ignore */ } }, 120);
+    }
+  },
+  toggleTheme: () => {
+    const next: ThemeMode = state.themeMode === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try {
+      if (typeof (globalThis as any).localStorage !== 'undefined') {
+        (globalThis as any).localStorage.setItem('kissan-ai:themeMode', next);
+      }
+    } catch { /* ignore */ }
+    setState({ themeMode: next });
+    if (typeof (globalThis as any).window !== 'undefined' && (globalThis as any).window.location) {
+      setTimeout(() => { try { (globalThis as any).window.location.reload(); } catch { /* ignore */ } }, 120);
+    }
+  },
   addScan: (s: ScanRecord) => setState({ scanHistory: [s, ...state.scanHistory].slice(0, 50) }),
   logout: () => setState({ userId: null, user: null, isAuthenticated: false, scanHistory: [] }),
 };
@@ -123,6 +164,8 @@ export function useStore() {
     setUser: actions.setUser,
     updateUser: actions.updateUser,
     setWeatherLocation: actions.setWeatherLocation,
+    setThemeMode: actions.setThemeMode,
+    toggleTheme: actions.toggleTheme,
     addScan: actions.addScan,
     logout: actions.logout,
   };

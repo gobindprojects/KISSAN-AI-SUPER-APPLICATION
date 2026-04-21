@@ -245,14 +245,30 @@ SEED_PILOTS = [
 ]
 
 SEED_SCHEMES = [
-    {"id": "pm-kisan", "name": "PM-KISAN Samman Nidhi", "benefit": "₹6,000/year direct transfer", "benefit_value": 6000, "category": "credit", "states": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-12-31", "docs": ["Aadhaar", "Bank account", "Land records"], "description": "Income support of ₹6,000 per year in 3 equal installments to all landholding farmer families.", "portal": "https://pmkisan.gov.in"},
-    {"id": "pmfby", "name": "PM Fasal Bima Yojana", "benefit": "Crop insurance up to ₹2,00,000/ha", "benefit_value": 200000, "category": "insurance", "states": ["all"], "max_land_acres": 999, "crops": ["wheat", "paddy", "cotton", "sugarcane", "maize", "mustard"], "deadline": "2026-07-31", "docs": ["Aadhaar", "Bank passbook", "Sowing certificate"], "description": "Comprehensive crop insurance against natural calamities, pests and diseases.", "portal": "https://pmfby.gov.in"},
-    {"id": "kcc", "name": "Kisan Credit Card", "benefit": "Loan up to ₹3,00,000 @ 4% interest", "benefit_value": 300000, "category": "credit", "states": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-12-31", "docs": ["Aadhaar", "PAN", "Land records", "Passport photo"], "description": "Short-term credit for crop production at concessional interest.", "portal": "https://www.myscheme.gov.in/schemes/kcc"},
-    {"id": "drone-subsidy", "name": "Sub-Mission on Agricultural Mechanization (Drone)", "benefit": "50% subsidy on drone purchase (max ₹5L)", "benefit_value": 500000, "category": "equipment", "states": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-09-30", "docs": ["Aadhaar", "Pilot certificate", "FPO/CHC registration"], "description": "Subsidy for purchase of agricultural drones by FPOs, CHCs, and individuals.", "portal": "https://agrimachinery.nic.in"},
-    {"id": "solar-pump", "name": "PM-KUSUM Solar Pump", "benefit": "60% subsidy on solar pump", "benefit_value": 250000, "category": "subsidy", "states": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-08-15", "docs": ["Aadhaar", "Land records", "Electricity bill"], "description": "Install solar-powered irrigation pumps with up to 60% subsidy.", "portal": "https://mnre.gov.in/solar/kusum"},
-    {"id": "punjab-paddy-msp", "name": "Punjab Paddy MSP Procurement", "benefit": "MSP @ ₹2,300/qtl", "benefit_value": 2300, "category": "market", "states": ["Punjab"], "max_land_acres": 999, "crops": ["paddy"], "deadline": "2026-11-30", "docs": ["Aadhaar", "J-form", "Land records"], "description": "Guaranteed MSP procurement of paddy by Punjab Mandi Board.", "portal": "https://mandiboard.punjab.gov.in"},
-    {"id": "marginal-input", "name": "Marginal Farmer Input Subsidy", "benefit": "₹4,000 input voucher", "benefit_value": 4000, "category": "subsidy", "states": ["all"], "max_land_acres": 2.5, "crops": ["all"], "deadline": "2026-06-30", "docs": ["Aadhaar", "Land records (≤2.5 acres)"], "description": "Input subsidy voucher for seeds, fertilizers and pesticides for marginal farmers.", "portal": "https://www.myscheme.gov.in"},
-    {"id": "stubble-bio", "name": "Punjab Bio-Decomposer Subsidy", "benefit": "Free bio-decomposer + ₹2,500/acre", "benefit_value": 2500, "category": "subsidy", "states": ["Punjab", "Haryana"], "max_land_acres": 999, "crops": ["paddy"], "deadline": "2026-10-15", "docs": ["Aadhaar", "Land records", "Pollution dept registration"], "description": "Incentive for not burning paddy stubble; free PUSA bio-decomposer.", "portal": "https://ppcb.punjab.gov.in"},
+    # ─── CENTRAL (Government of India) ──────────────────────────
+    {"id": "pm-kisan", "level": "central", "name": "PM-KISAN Samman Nidhi", "benefit": "₹6,000/year direct transfer", "benefit_value": 6000, "category": "credit", "states": ["all"], "districts": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-12-31", "docs": ["Aadhaar", "Bank account", "Land records"], "description": "Income support of ₹6,000 per year in 3 equal installments to all landholding farmer families.", "portal": "https://pmkisan.gov.in"},
+    {"id": "pmfby", "level": "central", "name": "PM Fasal Bima Yojana", "benefit": "Crop insurance up to ₹2,00,000/ha", "benefit_value": 200000, "category": "insurance", "states": ["all"], "districts": ["all"], "max_land_acres": 999, "crops": ["wheat", "paddy", "cotton", "sugarcane", "maize", "mustard"], "deadline": "2026-07-31", "docs": ["Aadhaar", "Bank passbook", "Sowing certificate"], "description": "Comprehensive crop insurance against natural calamities, pests and diseases.", "portal": "https://pmfby.gov.in"},
+    {"id": "kcc", "level": "central", "name": "Kisan Credit Card", "benefit": "Loan up to ₹3,00,000 @ 4% interest", "benefit_value": 300000, "category": "credit", "states": ["all"], "districts": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-12-31", "docs": ["Aadhaar", "PAN", "Land records", "Passport photo"], "description": "Short-term credit for crop production at concessional interest.", "portal": "https://www.myscheme.gov.in/schemes/kcc"},
+    {"id": "drone-subsidy", "level": "central", "name": "SMAM Drone Subsidy", "benefit": "50% subsidy on drone (max ₹5L)", "benefit_value": 500000, "category": "equipment", "states": ["all"], "districts": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-09-30", "docs": ["Aadhaar", "Pilot certificate", "FPO/CHC registration"], "description": "Subsidy for purchase of agricultural drones by FPOs, CHCs, and individuals.", "portal": "https://agrimachinery.nic.in"},
+    {"id": "solar-pump", "level": "central", "name": "PM-KUSUM Solar Pump", "benefit": "60% subsidy on solar pump", "benefit_value": 250000, "category": "subsidy", "states": ["all"], "districts": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-08-15", "docs": ["Aadhaar", "Land records", "Electricity bill"], "description": "Install solar-powered irrigation pumps with up to 60% subsidy.", "portal": "https://mnre.gov.in/solar/kusum"},
+    {"id": "pmksy", "level": "central", "name": "PMKSY — Per Drop More Crop", "benefit": "55% subsidy on drip/sprinkler (SC/ST/small: 75%)", "benefit_value": 120000, "category": "subsidy", "states": ["all"], "districts": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-11-30", "docs": ["Aadhaar", "Land records", "Bank details"], "description": "Micro-irrigation subsidy for drip and sprinkler systems.", "portal": "https://pmksy.gov.in"},
+    {"id": "shc", "level": "central", "name": "Soil Health Card", "benefit": "Free soil test every 2 years", "benefit_value": 250, "category": "service", "states": ["all"], "districts": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-12-31", "docs": ["Aadhaar", "Soil sample from field"], "description": "12-parameter soil test with crop-specific nutrient recommendations.", "portal": "https://soilhealth.dac.gov.in"},
+    {"id": "enam", "level": "central", "name": "e-NAM (Electronic Mandi)", "benefit": "Direct sale — 8-12% higher price", "benefit_value": 0, "category": "market", "states": ["all"], "districts": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-12-31", "docs": ["Aadhaar", "Bank details", "Land records"], "description": "Pan-India electronic trading platform for agri-commodities.", "portal": "https://www.enam.gov.in"},
+
+    # ─── STATE schemes ──────────────────────────────────────────
+    {"id": "punjab-paddy-msp", "level": "state", "name": "Punjab Paddy MSP Procurement", "benefit": "MSP @ ₹2,300/qtl", "benefit_value": 2300, "category": "market", "states": ["Punjab"], "districts": ["all"], "max_land_acres": 999, "crops": ["paddy"], "deadline": "2026-11-30", "docs": ["Aadhaar", "J-form", "Land records"], "description": "Guaranteed MSP procurement of paddy by Punjab Mandi Board.", "portal": "https://mandiboard.punjab.gov.in"},
+    {"id": "punjab-crop-diversification", "level": "state", "name": "Punjab Crop Diversification Bonus", "benefit": "₹17,500/ha for switching paddy → alternate", "benefit_value": 17500, "category": "subsidy", "states": ["Punjab"], "districts": ["all"], "max_land_acres": 25, "crops": ["maize", "cotton", "moong", "basmati"], "deadline": "2026-06-15", "docs": ["Aadhaar", "Land records", "Previous year khasra girdawari"], "description": "Switch from paddy to less water-intensive crops and earn diversification bonus.", "portal": "https://agripb.gov.in"},
+    {"id": "haryana-meri-fasal", "level": "state", "name": "Meri Fasal Mera Byora", "benefit": "MSP + ₹3,200/ha for DSR/bajra", "benefit_value": 3200, "category": "market", "states": ["Haryana"], "districts": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-09-30", "docs": ["Aadhaar", "Portal registration"], "description": "Register crop & land to get MSP procurement and subsidies.", "portal": "https://fasal.haryana.gov.in"},
+    {"id": "up-kisan-kalyan", "level": "state", "name": "UP Kisan Kalyan Mission", "benefit": "Training + input subsidy ₹6,000", "benefit_value": 6000, "category": "subsidy", "states": ["Uttar Pradesh"], "districts": ["all"], "max_land_acres": 2.5, "crops": ["all"], "deadline": "2026-10-31", "docs": ["Aadhaar", "Land records"], "description": "Training, credit, input subsidy and FPO formation support.", "portal": "https://upagriculture.com"},
+    {"id": "mh-shetakri", "level": "state", "name": "Maharashtra Shetakri Karj Mukti", "benefit": "Loan waiver up to ₹1.5L", "benefit_value": 150000, "category": "credit", "states": ["Maharashtra"], "districts": ["all"], "max_land_acres": 5, "crops": ["all"], "deadline": "2026-06-30", "docs": ["Aadhaar", "Bank loan papers"], "description": "One-time crop loan waiver for distressed Maharashtra farmers.", "portal": "https://krishi.maharashtra.gov.in"},
+    {"id": "kar-raitha-vidya", "level": "state", "name": "Karnataka Raitha Vidya Nidhi", "benefit": "₹2,500-₹11,000 education stipend", "benefit_value": 11000, "category": "welfare", "states": ["Karnataka"], "districts": ["all"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-09-15", "docs": ["Aadhaar", "Student ID", "Farmer ID"], "description": "Education stipend for farmer-family children in Karnataka.", "portal": "https://raitamitra.karnataka.gov.in"},
+
+    # ─── DISTRICT / LOCAL schemes ───────────────────────────────
+    {"id": "stubble-bio", "level": "district", "name": "Punjab Bio-Decomposer Subsidy", "benefit": "Free bio-decomposer + ₹2,500/acre", "benefit_value": 2500, "category": "subsidy", "states": ["Punjab", "Haryana"], "districts": ["Ludhiana", "Moga", "Patiala", "Karnal", "Kurukshetra"], "max_land_acres": 999, "crops": ["paddy"], "deadline": "2026-10-15", "docs": ["Aadhaar", "Land records", "Pollution dept registration"], "description": "District incentive for not burning paddy stubble; free PUSA bio-decomposer.", "portal": "https://ppcb.punjab.gov.in"},
+    {"id": "marginal-input", "level": "district", "name": "District Marginal Input Subsidy", "benefit": "₹4,000 input voucher", "benefit_value": 4000, "category": "subsidy", "states": ["all"], "districts": ["all"], "max_land_acres": 2.5, "crops": ["all"], "deadline": "2026-06-30", "docs": ["Aadhaar", "Land records (≤2.5 acres)"], "description": "District-level input voucher at Block Development Office (BDO).", "portal": "https://www.myscheme.gov.in"},
+    {"id": "ludhiana-dairy", "level": "district", "name": "Ludhiana Dairy Boost", "benefit": "25% subsidy on 2-cow dairy unit", "benefit_value": 75000, "category": "subsidy", "states": ["Punjab"], "districts": ["Ludhiana", "Jalandhar"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-12-15", "docs": ["Aadhaar", "Bank account", "Dairy shed photo"], "description": "District dairy mini-unit subsidy with Milkfed Punjab.", "portal": "https://dairydev.punjab.gov.in"},
+    {"id": "moga-horti", "level": "district", "name": "Moga Horticulture Mission", "benefit": "₹50,000/acre fruit-orchard setup", "benefit_value": 50000, "category": "subsidy", "states": ["Punjab"], "districts": ["Moga", "Bathinda"], "max_land_acres": 10, "crops": ["mango", "guava", "pomegranate", "banana"], "deadline": "2026-08-30", "docs": ["Aadhaar", "Land records", "Orchard plan"], "description": "District horticulture setup subsidy for fruit orchards.", "portal": "https://punjabhorticulture.com"},
+    {"id": "karnal-mushroom", "level": "district", "name": "Karnal Mushroom Enterprise Grant", "benefit": "40% subsidy on mushroom unit", "benefit_value": 80000, "category": "subsidy", "states": ["Haryana"], "districts": ["Karnal", "Kurukshetra"], "max_land_acres": 999, "crops": ["all"], "deadline": "2026-09-30", "docs": ["Aadhaar", "Training certificate", "Project report"], "description": "Karnal Directorate of Mushroom Research — mushroom unit subsidy.", "portal": "https://dmrkarnal.icar.gov.in"},
 ]
 
 COMMODITY_MAP = {
@@ -490,6 +506,27 @@ async def crop_scan(payload: ScanIn):
         }
         result["steps"] = demo_steps.get(lang, demo_steps["pa"])
         result["yield_impact"] = yield_impact.get(lang, yield_impact["pa"])
+        # Enrich demo with new detailed fields
+        demo_symptoms = {
+            "pa": "ਪੱਤਿਆਂ ਉੱਤੇ ਭੂਰੇ ਧੱਬੇ, ਪੀਲੀ ਹਾਸ਼ੀਆ, ਅਤੇ ਹਲਕੀ ਰੌਲੀ ਦੇਖੀ ਜਾਂਦੀ ਹੈ। ਨਵੀਂ ਪੱਤੀਆਂ ਵੀ ਪ੍ਰਭਾਵਿਤ ਹੋ ਰਹੀਆਂ ਹਨ।",
+            "hi": "पत्तियों पर भूरे धब्बे, पीली किनारी और हल्की सड़न दिखती है। नई पत्तियाँ भी प्रभावित हो रही हैं।",
+            "en": "Brown spots on leaves, yellow halo, and early rot. New leaves are also getting affected.",
+        }
+        demo_causes = {
+            "pa": "ਜ਼ਿਆਦਾ ਨਮੀ (75%+), ਠੰਡੀਆਂ ਰਾਤਾਂ ਅਤੇ ਘੱਟ ਹਵਾਦਾਰੀ ਨਾਲ ਫ਼ੰਗਸ ਤੇਜ਼ੀ ਨਾਲ ਫੈਲਦੀ ਹੈ। ਨਾਈਟ੍ਰੋਜਨ ਦੀ ਘਾਟ ਵੀ ਕਾਰਨ ਹੋ ਸਕਦੀ ਹੈ।",
+            "hi": "उच्च आर्द्रता (75%+), ठंडी रातें और कम हवा का संचार फंगस को बढ़ाते हैं। नाइट्रोजन की कमी भी कारण हो सकती है।",
+            "en": "High humidity (75%+), cool nights and poor air flow accelerate fungus spread. Nitrogen deficiency can be a contributor.",
+        }
+        demo_econ = {
+            "pa": "ਬਿਨਾਂ ਇਲਾਜ ਦੇ ਨੁਕਸਾਨ ਲਗਭਗ ₹8,000-₹14,000 ਪ੍ਰਤੀ ਏਕੜ ਹੋ ਸਕਦਾ ਹੈ।",
+            "hi": "बिना इलाज के नुक़सान ₹8,000-₹14,000 प्रति एकड़ हो सकता है।",
+            "en": "Untreated loss can be ₹8,000-₹14,000 per acre.",
+        }
+        demo_products = ["Tata Rallis Blitox-50 (Copper Oxychloride)", "Bayer Nativo 75 WG", "Dhanuka M-45 (Mancozeb 75% WP)"]
+        result.setdefault("symptoms", demo_symptoms.get(lang, demo_symptoms["pa"]))
+        result.setdefault("causes", demo_causes.get(lang, demo_causes["pa"]))
+        result.setdefault("economic_impact", demo_econ.get(lang, demo_econ["pa"]))
+        result.setdefault("product_alternatives", demo_products)
         source = "fallback"
 
     record = {
@@ -499,11 +536,15 @@ async def crop_scan(payload: ScanIn):
         "disease": result.get("disease", "Unknown"),
         "confidence": int(result.get("confidence", 80)),
         "severity": result.get("severity", "mild"),
+        "symptoms": result.get("symptoms", ""),
+        "causes": result.get("causes", ""),
         "organic": result.get("organic", ""),
         "chemical": result.get("chemical", ""),
+        "product_alternatives": result.get("product_alternatives", []),
         "prevention": result.get("prevention", ""),
         "steps": result.get("steps", []),
         "yield_impact": result.get("yield_impact", ""),
+        "economic_impact": result.get("economic_impact", ""),
         "is_healthy": bool(result.get("is_healthy", False)),
         "language": lang,
         "created_at": now_iso(),
@@ -687,11 +728,16 @@ async def user_bookings(user_id: str):
 # ═══════════════════════════════════════════════════════════════
 @api.get("/schemes")
 async def schemes(state: Optional[str] = None, land: Optional[float] = None,
-                  crops: Optional[str] = None, category: Optional[str] = None):
+                  crops: Optional[str] = None, category: Optional[str] = None,
+                  level: Optional[str] = None, district: Optional[str] = None):
     user_crops = set((crops or "").split(",")) if crops else set()
     out = []
     for s in SEED_SCHEMES:
+        if level and level != "all" and s.get("level", "central") != level:
+            continue
         if state and "all" not in s["states"] and state not in s["states"]:
+            continue
+        if district and s.get("districts") and "all" not in s["districts"] and district not in s["districts"]:
             continue
         if land is not None and land > s["max_land_acres"]:
             continue
@@ -703,6 +749,123 @@ async def schemes(state: Optional[str] = None, land: Optional[float] = None,
         out.append(s)
     out.sort(key=lambda x: x["benefit_value"], reverse=True)
     return out
+
+
+# ═══════════════════════════════════════════════════════════════
+# Best Crops by Region (state + district)
+# ═══════════════════════════════════════════════════════════════
+BEST_CROPS_DATA: Dict[str, Dict[str, List[Dict[str, Any]]]] = {
+    "Punjab": {
+        "_default": [
+            {"crop": "Wheat (HD-3086)", "emoji": "🌾", "score": 95, "season": "Rabi (Nov-Apr)", "msp": "₹2,275/qtl", "yield": "22-24 qtl/acre", "why": "Ideal 18-22°C winters + loamy soil. Strong PAU variety with rust resistance."},
+            {"crop": "Basmati Paddy 1121", "emoji": "🌾", "score": 90, "season": "Kharif (Jun-Oct)", "msp": "₹4,200/qtl", "yield": "20 qtl/acre", "why": "Premium long-grain, high export demand. Lower water use vs PUSA."},
+            {"crop": "Maize (PMH-1)", "emoji": "🌽", "score": 85, "season": "Kharif/Rabi", "msp": "₹2,225/qtl", "yield": "25 qtl/acre", "why": "Crop diversification bonus ₹17,500/ha. Uses 70% less water than paddy."},
+            {"crop": "Cotton (Bt)", "emoji": "🧵", "score": 78, "season": "Kharif", "msp": "₹7,521/qtl", "yield": "10 qtl/acre", "why": "Good for Malwa belt. Bollworm-resistant Bt hybrids."},
+            {"crop": "Potato", "emoji": "🥔", "score": 80, "season": "Rabi", "msp": "Market", "yield": "100 qtl/acre", "why": "Cold storage available at Jalandhar, Doraha."},
+        ],
+        "Ludhiana": [
+            {"crop": "Basmati 1121 + Wheat Rotation", "emoji": "🌾", "score": 96, "season": "Rabi+Kharif", "msp": "₹4,200 + ₹2,275", "yield": "20+22 qtl/acre", "why": "Perfect Ludhiana loam + KVK advisory + PAU support make this rotation ₹1.5L/acre profitable."},
+            {"crop": "Potato (Kufri Pukhraj)", "emoji": "🥔", "score": 88, "season": "Rabi", "msp": "Market", "yield": "120 qtl/acre", "why": "Ludhiana cold storage capacity 4 lakh tonnes. Huge processing demand."},
+            {"crop": "Mushroom (Button)", "emoji": "🍄", "score": 85, "season": "Year-round", "msp": "Market", "yield": "8-10 kg/sqm", "why": "Ludhiana ICAR-DMR support. Space-efficient, ₹35K profit in 90 days from 200 sqft."},
+            {"crop": "Maize (PMH-1)", "emoji": "🌽", "score": 82, "season": "Kharif", "msp": "₹2,225/qtl", "yield": "25 qtl/acre", "why": "Diversification bonus + sweet corn market nearby."},
+        ],
+        "Moga": [
+            {"crop": "Basmati Paddy 1121", "emoji": "🌾", "score": 94, "season": "Kharif", "msp": "₹4,200/qtl", "yield": "22 qtl/acre", "why": "Moga's fine alluvial + irrigation channels produce export-grade basmati."},
+            {"crop": "Wheat (PBW-725)", "emoji": "🌾", "score": 92, "season": "Rabi", "msp": "₹2,275/qtl", "yield": "23 qtl/acre", "why": "Moga climate perfect for late-sown PBW-725 — rust resistant."},
+            {"crop": "Guava (Allahabad Safeda)", "emoji": "🍈", "score": 80, "season": "Year-round", "msp": "Market", "yield": "100 qtl/acre/yr", "why": "Moga Horticulture Mission gives ₹50,000/acre setup subsidy."},
+        ],
+        "Bathinda": [
+            {"crop": "Cotton (Bt hybrids)", "emoji": "🧵", "score": 91, "season": "Kharif", "msp": "₹7,521/qtl", "yield": "11 qtl/acre", "why": "Malwa belt + cotton gins + low humidity minimise pink bollworm."},
+            {"crop": "Kinnow Mandarin", "emoji": "🍊", "score": 88, "season": "Perennial", "msp": "Market", "yield": "150 qtl/acre/yr", "why": "Bathinda-Abohar belt is India's kinnow capital. Packhouses ready."},
+            {"crop": "Mustard", "emoji": "🌼", "score": 82, "season": "Rabi", "msp": "₹5,650/qtl", "yield": "8 qtl/acre", "why": "Low rainfall + cool winters + oilseed mills nearby."},
+        ],
+    },
+    "Haryana": {
+        "_default": [
+            {"crop": "Wheat (HD-2967)", "emoji": "🌾", "score": 94, "season": "Rabi", "msp": "₹2,275/qtl", "yield": "22 qtl/acre", "why": "Haryana's fertile IGP soil + mechanised farming produces top yields."},
+            {"crop": "Bajra (HHB-67 Improved)", "emoji": "🌾", "score": 86, "season": "Kharif", "msp": "₹2,500/qtl", "yield": "14 qtl/acre", "why": "Hisar PAU-hybrid, drought-tolerant, covers 60% less water."},
+            {"crop": "Mustard (RH-725)", "emoji": "🌼", "score": 88, "season": "Rabi", "msp": "₹5,650/qtl", "yield": "9 qtl/acre", "why": "Loamy + cool winters + MSP procurement + HAU variety."},
+        ],
+        "Karnal": [
+            {"crop": "Basmati Paddy (CSR-30)", "emoji": "🌾", "score": 95, "season": "Kharif", "msp": "₹4,200/qtl", "yield": "24 qtl/acre", "why": "Karnal's alluvial + IARI-Regional Station plus export house access."},
+            {"crop": "Mushroom", "emoji": "🍄", "score": 92, "season": "Year-round", "msp": "Market", "yield": "10 kg/sqm", "why": "Karnal Directorate of Mushroom Research (ICAR-DMR) gives 40% subsidy + training."},
+            {"crop": "Wheat (HD-3086)", "emoji": "🌾", "score": 90, "season": "Rabi", "msp": "₹2,275/qtl", "yield": "23 qtl/acre", "why": "HD-3086 rust-resistant, ideal for Karnal agro-climate."},
+        ],
+    },
+    "Maharashtra": {
+        "_default": [
+            {"crop": "Sugarcane (Co-86032)", "emoji": "🎋", "score": 92, "season": "Perennial", "msp": "₹340/qtl (FRP)", "yield": "400 qtl/acre", "why": "Sugar belt + cooperative mills give reliable offtake."},
+            {"crop": "Soybean (JS-335)", "emoji": "🫘", "score": 88, "season": "Kharif", "msp": "₹4,600/qtl", "yield": "8 qtl/acre", "why": "Vidarbha/Marathwada black cotton soil + processing units at Nagpur."},
+            {"crop": "Cotton (Bt)", "emoji": "🧵", "score": 85, "season": "Kharif", "msp": "₹7,521/qtl", "yield": "10 qtl/acre", "why": "Yavatmal-Akola belt has ginning mills."},
+            {"crop": "Grapes", "emoji": "🍇", "score": 82, "season": "Perennial", "msp": "Market", "yield": "250 qtl/acre", "why": "Nashik-Sangli belt — export-grade Thompson Seedless."},
+        ],
+    },
+    "Karnataka": {
+        "_default": [
+            {"crop": "Ragi (Finger Millet)", "emoji": "🌾", "score": 92, "season": "Kharif", "msp": "₹4,290/qtl", "yield": "8 qtl/acre", "why": "Drought-tolerant staple + Karnataka MSP + growing health-food market."},
+            {"crop": "Coffee (Arabica/Robusta)", "emoji": "☕", "score": 90, "season": "Perennial", "msp": "Market", "yield": "4 qtl/acre", "why": "Chikmagalur-Coorg belt — ideal altitude + rainfall + export market."},
+            {"crop": "Pomegranate", "emoji": "🍎", "score": 85, "season": "Perennial", "msp": "Market", "yield": "80 qtl/acre/yr", "why": "Bagalkot-Bijapur dry belt. Tolerates saline water."},
+        ],
+    },
+    "Uttar Pradesh": {
+        "_default": [
+            {"crop": "Sugarcane (Co-0238)", "emoji": "🎋", "score": 94, "season": "Perennial", "msp": "₹340/qtl (SAP ₹370)", "yield": "420 qtl/acre", "why": "UP produces 50% of India's sugar. Mill SAP is higher than FRP."},
+            {"crop": "Wheat (HD-3086)", "emoji": "🌾", "score": 90, "season": "Rabi", "msp": "₹2,275/qtl", "yield": "20 qtl/acre", "why": "West UP alluvial plains + Rabi irrigation."},
+            {"crop": "Potato", "emoji": "🥔", "score": 88, "season": "Rabi", "msp": "Market", "yield": "110 qtl/acre", "why": "Agra-Farrukhabad belt — India's cold-storage capital."},
+            {"crop": "Mango (Dussehri)", "emoji": "🥭", "score": 85, "season": "Perennial", "msp": "Market", "yield": "60 qtl/acre/yr", "why": "Lucknow-Malihabad belt is India's mango heritage zone."},
+        ],
+    },
+}
+
+STATE_DISTRICTS: Dict[str, List[str]] = {
+    "Punjab": ["Ludhiana", "Moga", "Patiala", "Amritsar", "Bathinda", "Jalandhar", "Hoshiarpur", "Ferozepur"],
+    "Haryana": ["Karnal", "Kurukshetra", "Hisar", "Panipat", "Ambala", "Faridabad", "Rohtak"],
+    "Maharashtra": ["Pune", "Nagpur", "Nashik", "Aurangabad", "Kolhapur", "Sangli", "Solapur"],
+    "Karnataka": ["Bangalore Rural", "Mysuru", "Tumkur", "Hassan", "Chikmagalur", "Bagalkot", "Bijapur"],
+    "Uttar Pradesh": ["Lucknow", "Agra", "Varanasi", "Meerut", "Kanpur", "Farrukhabad"],
+    "Gujarat": ["Ahmedabad", "Rajkot", "Surat", "Vadodara", "Junagadh"],
+    "Madhya Pradesh": ["Indore", "Bhopal", "Jabalpur", "Ujjain", "Gwalior"],
+    "Rajasthan": ["Jaipur", "Jodhpur", "Udaipur", "Kota", "Bikaner", "Sri Ganganagar"],
+    "Bihar": ["Patna", "Gaya", "Muzaffarpur", "Bhagalpur", "Darbhanga"],
+    "West Bengal": ["Kolkata", "Howrah", "Bardhaman", "Nadia", "Murshidabad"],
+}
+
+
+@api.get("/regions/states")
+async def get_states():
+    return list(STATE_DISTRICTS.keys())
+
+
+@api.get("/regions/districts/{state}")
+async def get_districts(state: str):
+    return STATE_DISTRICTS.get(state, [])
+
+
+@api.get("/best-crops")
+async def best_crops(state: str, district: Optional[str] = None, language: str = "pa"):
+    """Return top 4-5 recommended crops for a state+district with reasoning."""
+    data = BEST_CROPS_DATA.get(state, {})
+    if not data:
+        # Fallback generic list for unsupported states
+        return {
+            "state": state, "district": district or "", "source": "generic",
+            "crops": [
+                {"crop": "Wheat", "emoji": "🌾", "score": 80, "season": "Rabi", "msp": "₹2,275/qtl", "yield": "18-22 qtl/acre", "why": "National staple with MSP + procurement."},
+                {"crop": "Paddy", "emoji": "🌾", "score": 78, "season": "Kharif", "msp": "₹2,300/qtl", "yield": "18-20 qtl/acre", "why": "Widely grown where water is available."},
+                {"crop": "Pulses (Tur/Moong)", "emoji": "🫘", "score": 75, "season": "Kharif", "msp": "₹7,000+/qtl", "yield": "5-6 qtl/acre", "why": "Rising demand + soil-nitrogen fixer."},
+                {"crop": "Mustard", "emoji": "🌼", "score": 72, "season": "Rabi", "msp": "₹5,650/qtl", "yield": "7-9 qtl/acre", "why": "Oilseed MSP + low water needs."},
+            ],
+        }
+    # Pick district-specific crops if available, else default
+    crops = data.get(district, []) if district else []
+    if not crops:
+        crops = data.get("_default", [])
+    return {
+        "state": state,
+        "district": district or "",
+        "source": "curated",
+        "crops": crops,
+    }
 
 
 # ═══════════════════════════════════════════════════════════════

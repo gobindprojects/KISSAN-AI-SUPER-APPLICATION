@@ -10,6 +10,7 @@ import { useStore } from '../../src/store';
 import { api } from '../../src/api';
 import { colors, radius, spacing, shadows, font } from '../../src/theme';
 import { VideoView, useVideoPlayer } from 'expo-video';
+import { useRouter } from 'expo-router';
 
 type Tab = 'posts' | 'reels' | 'learn';
 
@@ -33,6 +34,48 @@ const REELS: { title: string; views: string; author: string; url: string; poster
     poster: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=400',
   },
 ];
+
+// Cross-platform reel video: uses native <video> element on web, expo-video on native
+function ReelVideoPlayer({ url, playing, poster }: { url: string; playing: boolean; poster?: string }) {
+  if (Platform.OS === 'web') {
+    // Use plain React.createElement to create a native HTML5 video element on web
+    const videoRef = React.useRef<any>(null);
+    React.useEffect(() => {
+      const v = videoRef.current;
+      if (!v) return;
+      if (playing) {
+        v.muted = false;
+        const p = v.play();
+        if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); });
+      } else {
+        v.pause();
+      }
+    }, [playing]);
+    return React.createElement('video', {
+      ref: videoRef,
+      src: url,
+      poster: poster,
+      loop: true,
+      playsInline: true,
+      controls: false,
+      preload: 'metadata',
+      crossOrigin: 'anonymous',
+      style: { width: '100%', aspectRatio: '16/9', backgroundColor: '#000', display: 'block', objectFit: 'cover' },
+    });
+  }
+  // Native fallback — use expo-video
+  return <NativeReelPlayer url={url} playing={playing} />;
+}
+
+function NativeReelPlayer({ url, playing }: { url: string; playing: boolean }) {
+  const player = useVideoPlayer(url, (p) => { p.loop = true; p.muted = false; });
+  React.useEffect(() => {
+    try { playing ? player.play() : player.pause(); } catch { /* noop */ }
+  }, [playing]);
+  return (
+    <VideoView player={player} style={styles.reelVideo} contentFit="cover" nativeControls={false} allowsPictureInPicture={false} />
+  );
+}
 
 const COURSES = [
   { title: 'Organic Paddy 101', lessons: 8, by: 'PAU Ludhiana' },
@@ -229,29 +272,10 @@ function Reels() {
 function ReelCard({
   reel, active, onToggle, testID,
 }: { reel: typeof REELS[0]; active: boolean; onToggle: () => void; testID?: string }) {
-  const player = useVideoPlayer(reel.url, (p) => {
-    p.loop = true;
-    p.muted = false;
-  });
-
-  useEffect(() => {
-    if (active) {
-      try { player.play(); } catch { /* ignore */ }
-    } else {
-      try { player.pause(); } catch { /* ignore */ }
-    }
-  }, [active]);
-
   return (
     <View style={styles.reelFull} testID={testID}>
       {active ? (
-        <VideoView
-          player={player}
-          style={styles.reelVideo}
-          contentFit="cover"
-          nativeControls={false}
-          allowsPictureInPicture={false}
-        />
+        <ReelVideoPlayer url={reel.url} playing={active} poster={reel.poster} />
       ) : (
         <View style={[styles.reelThumbFull, { backgroundColor: colors.primaryDark }]}>
           <Text style={{ fontSize: 64 }}>{reel.emoji}</Text>
@@ -275,16 +299,34 @@ function ReelCard({
 
 function Learn() {
   const { t } = useTranslation();
+  const router = useRouter();
   return (
-    <ScrollView contentContainerStyle={{ padding: spacing.lg }}>
+    <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: 100 }}>
+      {/* Hero CTA — open full learning hub */}
+      <TouchableOpacity
+        style={styles.learnHero}
+        activeOpacity={0.85}
+        onPress={() => router.push('/learning')}
+        testID="community-open-learning"
+      >
+        <View style={styles.learnHeroIcon}><BookOpen color="#fff" size={28} /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.learnHeroTitle}>{t('community.openLearning')}</Text>
+          <Text style={styles.learnHeroSub}>{t('community.openLearningSub')}</Text>
+        </View>
+        <Text style={styles.learnArrow}>→</Text>
+      </TouchableOpacity>
+
+      <Text style={styles.learnSectionTitle}>{t('community.featuredCourses')}</Text>
       {COURSES.map((c, i) => (
-        <View key={i} style={styles.courseCard}>
+        <TouchableOpacity key={i} style={styles.courseCard} onPress={() => router.push('/learning')}>
           <View style={styles.courseIcon}><BookOpen color={colors.primary} size={28} /></View>
           <View style={{ flex: 1 }}>
             <Text style={styles.courseTitle}>{c.title}</Text>
             <Text style={styles.courseMeta}>{c.lessons} lessons · {c.by}</Text>
           </View>
-        </View>
+          <Text style={styles.learnArrow}>→</Text>
+        </TouchableOpacity>
       ))}
       <Text style={styles.soonNote}>{t('community.coursesSoon')}</Text>
     </ScrollView>
@@ -344,6 +386,13 @@ const styles = StyleSheet.create({
   reelTitleFull: { ...font.h3, fontSize: 15 },
   reelAuthor: { fontSize: 12, color: colors.textSecondary, fontWeight: '600' },
   reelViewsFull: { fontSize: 12, color: colors.textTertiary },
+
+  learnHero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: spacing.lg, borderRadius: radius.xl, backgroundColor: colors.primary, marginBottom: spacing.lg, ...shadows.medium },
+  learnHeroIcon: { width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
+  learnHeroTitle: { fontSize: 16, fontWeight: '800', color: '#fff' },
+  learnHeroSub: { fontSize: 12, color: '#DCFCE7', marginTop: 2 },
+  learnArrow: { fontSize: 22, color: colors.primary, fontWeight: '800' },
+  learnSectionTitle: { ...font.h3, fontSize: 14, marginBottom: spacing.sm, color: colors.textSecondary, letterSpacing: 0.5, textTransform: 'uppercase' as const },
 
   courseCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: 10, ...shadows.soft },
   courseIcon: { width: 48, height: 48, borderRadius: radius.md, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },

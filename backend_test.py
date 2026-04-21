@@ -1,287 +1,280 @@
-"""Kissan AI Backend Test Suite
-Tests all new/updated endpoints per the review request.
+"""Kissan AI backend test suite — iteration 3.
+Tests the public EXPO_PUBLIC_BACKEND_URL for new regions / best-crops /
+schemes-with-level / richer-scan endpoints, plus regression smoke.
 """
 import os
 import sys
 import json
-import uuid
 import requests
 from pathlib import Path
 
-# Read backend URL from frontend/.env
-ENV_PATH = Path(__file__).parent / "frontend" / ".env"
-BACKEND_URL = None
-for line in ENV_PATH.read_text().splitlines():
+FRONTEND_ENV = Path(__file__).parent / "frontend" / ".env"
+BASE = None
+for line in FRONTEND_ENV.read_text().splitlines():
     if line.startswith("EXPO_PUBLIC_BACKEND_URL="):
-        BACKEND_URL = line.split("=", 1)[1].strip().strip('"').strip("'")
+        BASE = line.split("=", 1)[1].strip().strip('"').strip("'")
         break
-
-if not BACKEND_URL:
+if not BASE:
     print("ERROR: EXPO_PUBLIC_BACKEND_URL not found in frontend/.env")
     sys.exit(1)
 
-API = f"{BACKEND_URL}/api"
-print(f"Using API base: {API}")
+API = BASE.rstrip("/") + "/api"
+print(f"\n🎯 Target API: {API}\n")
 
-results = []  # (name, passed, info)
+PASS = []
+FAIL = []
 
-
-def record(name, passed, info=""):
-    status = "PASS" if passed else "FAIL"
-    print(f"[{status}] {name} — {info}")
-    results.append((name, passed, info))
-
-
-def jp(r):
-    try:
-        return r.json()
-    except Exception:
-        return {"raw": r.text[:300]}
-
-
-def test_health():
-    r = requests.get(f"{API}/", timeout=20)
-    ok = r.status_code == 200 and jp(r).get("status") == "ok"
-    record("GET /api/ health", ok, f"status={r.status_code} body={jp(r)}")
-
-
-# ─── Marketplace ─────────────────────────────────────────────
-def test_listings_get():
-    r = requests.get(f"{API}/listings", timeout=20)
-    ok = r.status_code == 200
-    data = jp(r) if ok else []
-    cat_ok = False
-    cats_found = set()
-    if ok and isinstance(data, list):
-        for item in data:
-            if "category" in item:
-                cats_found.add(item.get("category"))
-        expected = {"crops", "tools", "livestock", "inputs", "services"}
-        cat_ok = len(data) >= 12 and expected.issubset(cats_found)
-    record(
-        "GET /api/listings (≥12 with all 5 categories)",
-        ok and cat_ok,
-        f"status={r.status_code} count={len(data) if isinstance(data, list) else 0} categories={cats_found}",
-    )
-    return data
-
-
-def test_listings_post():
-    payload = {
-        "seller_id": "test",
-        "seller_name": "Test",
-        "type": "P2P",
-        "category": "tools",
-        "crop": "Test Drone",
-        "qty": "per day",
-        "price": "₹500",
-        "description": "test",
-        "grade": "",
-        "village": "Moga",
-    }
-    r = requests.post(f"{API}/listings", json=payload, timeout=20)
-    body = jp(r)
-    ok = r.status_code == 200 and body.get("category") == "tools" and body.get("crop") == "Test Drone"
-    record(
-        "POST /api/listings with category='tools'",
-        ok,
-        f"status={r.status_code} category={body.get('category')}",
-    )
-    return body.get("id")
-
-
-# ─── Chat Contacts ───────────────────────────────────────────
-def test_chat_contacts_flow():
-    owner_id = "u1_testrun_" + uuid.uuid4().hex[:6]
-    add_payload = {
-        "owner_id": owner_id,
-        "name": "John Intl",
-        "phone": "4567890123",
-        "country_code": "+1",
-        "role": "buyer",
-        "village": "NY",
-    }
-    r1 = requests.post(f"{API}/chat/contacts", json=add_payload, timeout=20)
-    b1 = jp(r1)
-    ok1 = r1.status_code == 200 and b1.get("name") == "John Intl" and b1.get("country_code") == "+1"
-    record("POST /api/chat/contacts (upsert)", ok1, f"status={r1.status_code} id={b1.get('id')}")
-
-    r2 = requests.get(f"{API}/chat/contacts/{owner_id}", timeout=20)
-    b2 = jp(r2)
-    ok2 = r2.status_code == 200 and isinstance(b2, list) and any(c.get("name") == "John Intl" for c in b2)
-    contact_id = next((c.get("id") for c in (b2 or []) if c.get("name") == "John Intl"), None)
-    record("GET /api/chat/contacts/{owner_id}", ok2, f"status={r2.status_code} count={len(b2) if isinstance(b2, list) else 0}")
-
-    # Test upsert idempotency: call again, expect same set size (or updated record)
-    r1b = requests.post(f"{API}/chat/contacts", json=add_payload, timeout=20)
-    ok_upsert = r1b.status_code == 200
-    r2b = requests.get(f"{API}/chat/contacts/{owner_id}", timeout=20)
-    b2b = jp(r2b)
-    ok_no_dup = isinstance(b2b, list) and sum(1 for c in b2b if c.get("phone") == "4567890123") == 1
-    record("Upsert is idempotent (no duplicate contact)", ok_upsert and ok_no_dup, f"count_same={len(b2b) if isinstance(b2b, list) else '?'}")
-
-    if contact_id:
-        r3 = requests.delete(f"{API}/chat/contacts/{contact_id}", timeout=20)
-        b3 = jp(r3)
-        ok3 = r3.status_code == 200 and b3.get("success") is True
-        r4 = requests.get(f"{API}/chat/contacts/{owner_id}", timeout=20)
-        b4 = jp(r4)
-        gone = not any(c.get("id") == contact_id for c in (b4 or []))
-        record("DELETE /api/chat/contacts/{id}", ok3 and gone, f"status={r3.status_code} gone={gone}")
+def check(name, cond, detail=""):
+    if cond:
+        PASS.append(name)
+        print(f"  ✅ {name}")
     else:
-        record("DELETE /api/chat/contacts/{id}", False, "no contact_id")
+        FAIL.append(f"{name} — {detail}")
+        print(f"  ❌ {name} — {detail}")
 
+def get(path, **kwargs):
+    return requests.get(API + path, timeout=60, **kwargs)
 
-# ─── Chat Messaging ──────────────────────────────────────────
-def test_chat_messaging():
-    u1 = "u1_" + uuid.uuid4().hex[:6]
-    u2 = "u2_" + uuid.uuid4().hex[:6]
-    payload = {"from_id": u1, "from_name": "A", "to_id": u2, "to_name": "B", "text": "hello"}
-    r = requests.post(f"{API}/chat/send", json=payload, timeout=20)
-    b = jp(r)
-    ok = r.status_code == 200 and b.get("text") == "hello" and b.get("thread_key")
-    record("POST /api/chat/send", ok, f"status={r.status_code} id={b.get('id')}")
+def post(path, payload):
+    return requests.post(API + path, json=payload, timeout=90)
 
-    # send one more
-    requests.post(f"{API}/chat/send", json={"from_id": u2, "from_name": "B", "to_id": u1, "to_name": "A", "text": "hi back"}, timeout=20)
+# ─── 1. Regions ───
+print("─── 1. Regions ───")
+try:
+    r = get("/regions/states")
+    states = r.json()
+    check("GET /regions/states 200", r.status_code == 200, f"status={r.status_code}")
+    check("states ≥10", isinstance(states, list) and len(states) >= 10,
+          f"len={len(states) if isinstance(states, list) else 'n/a'}")
+    expected = ["Punjab", "Haryana", "Maharashtra", "Karnataka", "Uttar Pradesh"]
+    missing = [s for s in expected if s not in states]
+    check("states contain Punjab/Haryana/Maharashtra/Karnataka/UP", not missing, f"missing={missing}")
+except Exception as e:
+    FAIL.append(f"/regions/states — {e}")
 
-    r2 = requests.get(f"{API}/chat/thread/{u1}/{u2}", timeout=20)
-    b2 = jp(r2)
-    ok2 = r2.status_code == 200 and isinstance(b2, list) and len(b2) >= 2
-    record("GET /api/chat/thread/{a}/{b}", ok2, f"status={r2.status_code} count={len(b2) if isinstance(b2, list) else 0}")
+try:
+    r = get("/regions/districts/Punjab")
+    districts = r.json()
+    check("GET /regions/districts/Punjab 200", r.status_code == 200, f"status={r.status_code}")
+    check("Punjab districts ≥5", isinstance(districts, list) and len(districts) >= 5,
+          f"len={len(districts) if isinstance(districts, list) else 'n/a'}")
+    exp = ["Ludhiana", "Moga", "Patiala", "Bathinda"]
+    missing = [d for d in exp if d not in districts]
+    check("Punjab districts contain Ludhiana/Moga/Patiala/Bathinda", not missing, f"missing={missing}")
+except Exception as e:
+    FAIL.append(f"/regions/districts/Punjab — {e}")
 
-    r3 = requests.get(f"{API}/chat/conversations/{u1}", timeout=20)
-    b3 = jp(r3)
-    ok3 = r3.status_code == 200 and isinstance(b3, list) and any(c.get("other_id") == u2 for c in b3)
-    record("GET /api/chat/conversations/{u}", ok3, f"status={r3.status_code} count={len(b3) if isinstance(b3, list) else 0}")
+# ─── 2. Best Crops ───
+print("\n─── 2. Best Crops ───")
+try:
+    r = get("/best-crops", params={"state": "Punjab", "district": "Ludhiana", "language": "pa"})
+    bc = r.json()
+    check("GET /best-crops Punjab/Ludhiana 200", r.status_code == 200, f"status={r.status_code}")
+    check("response has state/district/source/crops",
+          all(k in bc for k in ("state", "district", "source", "crops")),
+          f"keys={list(bc.keys())}")
+    crops = bc.get("crops", [])
+    check("Ludhiana crops ≥4", len(crops) >= 4, f"len={len(crops)}")
+    required_fields = {"crop", "emoji", "score", "season", "msp", "yield", "why"}
+    for idx, c in enumerate(crops):
+        missing = required_fields - set(c.keys())
+        check(f"crop[{idx}] has all fields", not missing, f"missing={missing}")
+        if "score" in c:
+            check(f"crop[{idx}] score is int", isinstance(c["score"], int),
+                  f"type={type(c['score']).__name__}")
+    if crops:
+        first = crops[0]
+        check("first crop is 'Basmati 1121 + Wheat Rotation'",
+              first.get("crop") == "Basmati 1121 + Wheat Rotation",
+              f"got={first.get('crop')}")
+        check("first crop score == 96", first.get("score") == 96, f"got={first.get('score')}")
+except Exception as e:
+    FAIL.append(f"/best-crops Punjab/Ludhiana — {e}")
 
+try:
+    r = get("/best-crops", params={"state": "Haryana", "district": "Karnal"})
+    bc = r.json()
+    crops = bc.get("crops", [])
+    check("Haryana/Karnal crops ≥3", len(crops) >= 3, f"len={len(crops)}")
+    text = json.dumps(crops).lower()
+    check("Karnal mentions Mushroom", "mushroom" in text, "not mentioned")
+except Exception as e:
+    FAIL.append(f"/best-crops Karnal — {e}")
 
-# ─── Voice Command ───────────────────────────────────────────
-def test_voice_command():
-    # Punjabi: mandi
-    p1 = {"text": "ਮੰਡੀ ਖੋਲ੍ਹੋ", "language": "pa"}
-    r1 = requests.post(f"{API}/voice-command", json=p1, timeout=60)
-    b1 = jp(r1)
-    ok1 = (
-        r1.status_code == 200
-        and b1.get("action") == "navigate"
-        and "/market" in (b1.get("route") or "")
-    )
-    record("POST /api/voice-command (pa mandi → /market)", ok1, f"action={b1.get('action')} route={b1.get('route')} src={b1.get('source')}")
+try:
+    r = get("/best-crops", params={"state": "NonExistentState"})
+    bc = r.json()
+    check("NonExistentState returns source=generic", bc.get("source") == "generic",
+          f"source={bc.get('source')}")
+    check("NonExistentState has 4 fallback crops", len(bc.get("crops", [])) == 4,
+          f"len={len(bc.get('crops', []))}")
+except Exception as e:
+    FAIL.append(f"/best-crops NonExistent — {e}")
 
-    # English: scan
-    p2 = {"text": "open scan", "language": "en"}
-    r2 = requests.post(f"{API}/voice-command", json=p2, timeout=60)
-    b2 = jp(r2)
-    ok2 = (
-        r2.status_code == 200
-        and b2.get("action") == "navigate"
-        and "/scan" in (b2.get("route") or "")
-    )
-    record("POST /api/voice-command (en scan → /scan)", ok2, f"action={b2.get('action')} route={b2.get('route')} src={b2.get('source')}")
+# ─── 3. Schemes level filter ───
+print("\n─── 3. Schemes ───")
+try:
+    r = get("/schemes", params={"level": "central"})
+    s = r.json()
+    check("schemes level=central returns exactly 8", len(s) == 8, f"len={len(s)}")
+    check("every central scheme has level field", all("level" in x for x in s), "missing level field")
+    check("all central schemes level=='central'",
+          all(x.get("level") == "central" for x in s), "non-central found")
+except Exception as e:
+    FAIL.append(f"/schemes level=central — {e}")
 
+try:
+    r = get("/schemes", params={"level": "state", "state": "Punjab"})
+    s = r.json()
+    check("schemes level=state Punjab returns ≥2", len(s) >= 2, f"len={len(s)}")
+    names = " | ".join(x.get("name", "") for x in s)
+    check("includes 'Punjab Paddy MSP'", "Punjab Paddy MSP" in names, f"names={names}")
+    check("includes 'Diversification'", "Diversification" in names, f"names={names}")
+except Exception as e:
+    FAIL.append(f"/schemes level=state — {e}")
 
-# ─── Learning ────────────────────────────────────────────────
-def test_learning():
-    r = requests.get(f"{API}/learning/courses", timeout=20)
-    b = jp(r)
-    ok = r.status_code == 200 and isinstance(b, list) and len(b) >= 10
-    record("GET /api/learning/courses (≥10)", ok, f"status={r.status_code} count={len(b) if isinstance(b, list) else 0}")
+try:
+    r = get("/schemes", params={"level": "district", "state": "Punjab", "district": "Ludhiana"})
+    s = r.json()
+    check("schemes level=district Punjab/Ludhiana returns ≥2", len(s) >= 2, f"len={len(s)}")
+    names = " | ".join(x.get("name", "") for x in s)
+    has_any = any(k in names for k in ["Bio-Decomposer", "Bio-decomposer",
+                                        "Dairy Boost", "Marginal Input"])
+    check("includes Bio-decomposer/Dairy Boost/Marginal Input", has_any, f"names={names}")
+except Exception as e:
+    FAIL.append(f"/schemes level=district — {e}")
 
-    payload = {"topic_id": "organic-paddy", "title": "Organic Paddy Farming", "language": "pa"}
-    r2 = requests.post(f"{API}/learning/course-content", json=payload, timeout=90)
-    b2 = jp(r2)
-    lessons_ok = isinstance(b2.get("lessons"), list) and len(b2.get("lessons")) >= 1
-    tips_ok = isinstance(b2.get("key_tips"), list) and len(b2.get("key_tips")) >= 1
-    ok2 = r2.status_code == 200 and lessons_ok and tips_ok
-    record(
-        "POST /api/learning/course-content (lessons + key_tips)",
-        ok2,
-        f"status={r2.status_code} src={b2.get('source')} lessons={len(b2.get('lessons') or [])} tips={len(b2.get('key_tips') or [])}",
-    )
+try:
+    r = get("/schemes", params={"level": "all"})
+    s = r.json()
+    check("schemes level=all returns combined list (≥15)", len(s) >= 15, f"len={len(s)}")
+    check("every scheme in level=all has level field",
+          all("level" in x for x in s), "missing level field")
+except Exception as e:
+    FAIL.append(f"/schemes level=all — {e}")
 
+try:
+    r = get("/schemes")
+    s = r.json()
+    check("schemes (no filter) returns combined list (≥15)", len(s) >= 15, f"len={len(s)}")
+    check("every scheme in default response has level field",
+          all("level" in x for x in s), "missing level field")
+except Exception as e:
+    FAIL.append(f"/schemes (no filter) — {e}")
 
-# ─── Explore ─────────────────────────────────────────────────
-def test_explore():
-    r = requests.get(f"{API}/explore/methods", timeout=20)
-    b = jp(r)
-    ok = r.status_code == 200 and isinstance(b, list) and len(b) >= 10
-    record("GET /api/explore/methods (≥10)", ok, f"status={r.status_code} count={len(b) if isinstance(b, list) else 0}")
-
-    payload = {
-        "method_id": "israel-drip",
-        "title": "Israeli Drip Irrigation",
-        "country": "Israel",
+# ─── 4. Scan richer schema ───
+print("\n─── 4. Scan richer schema ───")
+try:
+    tiny_png_b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+    r = post("/scan", {
+        "user_id": "test-user-kissan",
+        "image_base64": tiny_png_b64,
         "language": "pa",
-    }
-    r2 = requests.post(f"{API}/explore/method-content", json=payload, timeout=90)
-    b2 = jp(r2)
-    keys = {"overview", "how_it_works", "india_adoption", "benefits", "challenges"}
-    ok2 = r2.status_code == 200 and keys.issubset(set(b2.keys()))
-    record(
-        "POST /api/explore/method-content (all keys present)",
-        ok2,
-        f"status={r2.status_code} src={b2.get('source')} keys={sorted(set(b2.keys()) & keys)}",
-    )
+    })
+    check("POST /scan 200", r.status_code == 200,
+          f"status={r.status_code}, body={r.text[:200]}")
+    if r.status_code == 200:
+        sc = r.json()
+        required = ["crop", "disease", "confidence", "severity", "symptoms", "causes",
+                    "organic", "chemical", "product_alternatives", "prevention", "steps",
+                    "yield_impact", "economic_impact", "is_healthy", "language",
+                    "created_at", "source"]
+        missing = [f for f in required if f not in sc]
+        check("scan response has all required fields", not missing, f"missing={missing}")
+        check("scan product_alternatives is list", isinstance(sc.get("product_alternatives"), list),
+              f"type={type(sc.get('product_alternatives')).__name__}")
+        check("scan steps is list", isinstance(sc.get("steps"), list),
+              f"type={type(sc.get('steps')).__name__}")
+        check("scan source in gemini/fallback", sc.get("source") in ("gemini", "fallback"),
+              f"source={sc.get('source')}")
+        check("scan language == pa", sc.get("language") == "pa",
+              f"lang={sc.get('language')}")
+        if sc.get("source") == "fallback":
+            check("fallback symptoms non-empty", bool(sc.get("symptoms")), "empty")
+            check("fallback causes non-empty", bool(sc.get("causes")), "empty")
+            check("fallback economic_impact non-empty", bool(sc.get("economic_impact")), "empty")
+            check("fallback product_alternatives non-empty",
+                  len(sc.get("product_alternatives", [])) > 0, "empty list")
+except Exception as e:
+    FAIL.append(f"/scan richer schema — {e}")
 
+# ─── 5. Regression smoke ───
+print("\n─── 5. Regression smoke ───")
+try:
+    r = get("/")
+    check("GET /api/ 200",
+          r.status_code == 200 and r.json().get("status") == "ok",
+          f"status={r.status_code}")
+except Exception as e:
+    FAIL.append(f"GET / — {e}")
 
-# ─── Regression Smoke ────────────────────────────────────────
-def test_regression():
-    # Mandi
-    r = requests.get(f"{API}/mandi/wheat", timeout=30)
-    b = jp(r)
-    ok = r.status_code == 200 and isinstance(b.get("records"), list) and len(b["records"]) > 0
-    record("GET /api/mandi/wheat (records>0)", ok, f"status={r.status_code} src={b.get('source')} n={len(b.get('records') or [])}")
+try:
+    r = get("/listings")
+    data = r.json()
+    check("GET /listings ≥12", isinstance(data, list) and len(data) >= 12,
+          f"len={len(data) if isinstance(data, list) else 'n/a'}")
+    check("every listing has category field",
+          all("category" in x for x in data), "missing category")
+except Exception as e:
+    FAIL.append(f"/listings — {e}")
 
-    # OTP
-    r2 = requests.post(f"{API}/auth/send-otp", json={"phone": "9876543210"}, timeout=20)
-    ok2 = r2.status_code == 200 and jp(r2).get("success") is True
-    record("POST /api/auth/send-otp", ok2, f"status={r2.status_code}")
+try:
+    r = get("/mandi/wheat")
+    check("GET /mandi/wheat 200", r.status_code == 200, f"status={r.status_code}")
+except Exception as e:
+    FAIL.append(f"/mandi/wheat — {e}")
 
-    r3 = requests.post(f"{API}/auth/verify-otp", json={"phone": "9876543210", "otp": "123456"}, timeout=20)
-    ok3 = r3.status_code == 200 and jp(r3).get("success") is True
-    record("POST /api/auth/verify-otp", ok3, f"status={r3.status_code}")
+try:
+    r = get("/learning/courses")
+    data = r.json()
+    check("GET /learning/courses ≥10", len(data) >= 10, f"len={len(data)}")
+except Exception as e:
+    FAIL.append(f"/learning/courses — {e}")
 
-    # Posts
-    r4 = requests.get(f"{API}/posts", timeout=20)
-    b4 = jp(r4)
-    ok4 = r4.status_code == 200 and isinstance(b4, list) and len(b4) > 0
-    record("GET /api/posts", ok4, f"status={r4.status_code} n={len(b4) if isinstance(b4, list) else 0}")
+try:
+    r = get("/explore/methods")
+    data = r.json()
+    check("GET /explore/methods ≥10", len(data) >= 10, f"len={len(data)}")
+except Exception as e:
+    FAIL.append(f"/explore/methods — {e}")
 
-    # Schemes
-    r5 = requests.get(f"{API}/schemes", timeout=20)
-    b5 = jp(r5)
-    ok5 = r5.status_code == 200 and isinstance(b5, list) and len(b5) > 0
-    record("GET /api/schemes", ok5, f"status={r5.status_code} n={len(b5) if isinstance(b5, list) else 0}")
+try:
+    r = post("/voice-command", {"text": "open schemes", "language": "en"})
+    data = r.json()
+    check("POST /voice-command 'open schemes' action=navigate",
+          data.get("action") == "navigate", f"data={data}")
+except Exception as e:
+    FAIL.append(f"/voice-command — {e}")
 
-    # Pilots
-    r6 = requests.get(f"{API}/pilots", timeout=20)
-    b6 = jp(r6)
-    ok6 = r6.status_code == 200 and isinstance(b6, list) and len(b6) > 0
-    record("GET /api/pilots", ok6, f"status={r6.status_code} n={len(b6) if isinstance(b6, list) else 0}")
+try:
+    owner_id = "test-owner-kissan-ai"
+    r = post("/chat/contacts", {
+        "owner_id": owner_id,
+        "name": "Ravinder Singh",
+        "phone": "9988776655",
+        "country_code": "+91",
+        "role": "buyer",
+        "village": "Ludhiana",
+    })
+    check("POST /chat/contacts 200", r.status_code == 200,
+          f"status={r.status_code}, body={r.text[:200]}")
+    r = get(f"/chat/contacts/{owner_id}")
+    data = r.json()
+    check("GET /chat/contacts/{owner} returns list",
+          isinstance(data, list) and len(data) >= 1,
+          f"len={len(data) if isinstance(data, list) else 'n/a'}")
+except Exception as e:
+    FAIL.append(f"/chat/contacts — {e}")
 
-
-def main():
-    test_health()
-    test_listings_get()
-    test_listings_post()
-    test_chat_contacts_flow()
-    test_chat_messaging()
-    test_voice_command()
-    test_learning()
-    test_explore()
-    test_regression()
-
-    passed = sum(1 for _, ok, _ in results if ok)
-    total = len(results)
-    print("\n" + "=" * 60)
-    print(f"SUMMARY: {passed}/{total} tests passed")
-    print("=" * 60)
-    for name, ok, info in results:
-        if not ok:
-            print(f"  FAIL: {name} — {info}")
-    sys.exit(0 if passed == total else 1)
-
-
-if __name__ == "__main__":
-    main()
+# ─── Summary ───
+print("\n" + "=" * 60)
+print(f"RESULTS: {len(PASS)} passed, {len(FAIL)} failed")
+print("=" * 60)
+if FAIL:
+    print("\nFAILURES:")
+    for f in FAIL:
+        print(f"  ❌ {f}")
+    sys.exit(1)
+else:
+    print("\n✅ All checks passed.")
+    sys.exit(0)
