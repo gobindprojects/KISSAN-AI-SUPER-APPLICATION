@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { applyTheme, ThemeMode as ApplyThemeMode } from './theme';
+import { Platform, DevSettings } from 'react-native';
 void ApplyThemeMode;
 
 // Synchronously apply cached theme from localStorage (web) BEFORE any StyleSheet.create runs
@@ -14,6 +15,20 @@ try {
     }
   }
 } catch { /* ignore */ }
+
+// Cross-platform app reload so StyleSheet captures new palette values
+function reloadApp() {
+  setTimeout(() => {
+    try {
+      if (Platform.OS === 'web' && typeof (globalThis as any).window !== 'undefined') {
+        (globalThis as any).window.location.reload();
+      } else if (typeof DevSettings?.reload === 'function') {
+        // dev-time reload on native
+        DevSettings.reload('theme-change');
+      }
+    } catch { /* ignore */ }
+  }, 150);
+}
 
 export type Role = 'farmer' | 'buyer' | 'retailer' | 'fpo' | 'officer' | 'pilot';
 export type Lang = 'en' | 'hi' | 'pa';
@@ -127,9 +142,7 @@ export const actions = {
       }
     } catch { /* ignore */ }
     setState({ themeMode: mode });
-    if (typeof (globalThis as any).window !== 'undefined' && (globalThis as any).window.location) {
-      setTimeout(() => { try { (globalThis as any).window.location.reload(); } catch { /* ignore */ } }, 120);
-    }
+    reloadApp();
   },
   toggleTheme: () => {
     const next: ThemeMode = state.themeMode === 'light' ? 'dark' : 'light';
@@ -140,9 +153,7 @@ export const actions = {
       }
     } catch { /* ignore */ }
     setState({ themeMode: next });
-    if (typeof (globalThis as any).window !== 'undefined' && (globalThis as any).window.location) {
-      setTimeout(() => { try { (globalThis as any).window.location.reload(); } catch { /* ignore */ } }, 120);
-    }
+    reloadApp();
   },
   addScan: (s: ScanRecord) => setState({ scanHistory: [s, ...state.scanHistory].slice(0, 50) }),
   logout: () => setState({ userId: null, user: null, isAuthenticated: false, scanHistory: [] }),

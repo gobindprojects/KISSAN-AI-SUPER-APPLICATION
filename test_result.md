@@ -498,6 +498,34 @@ agent_communication:
     message: |
       Iteration 3 backend sweep — 54/54 checks PASS against public EXPO_PUBLIC_BACKEND_URL.
 
+
+# ─── Iteration 4: Desktop layout + robust dark mode ──────────────────
+
+frontend:
+  - task: "Responsive desktop layout (Option A)"
+    implemented: true
+    working: true
+    file: "frontend/src/ResponsiveFrame.tsx + app/_layout.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Created ResponsiveFrame wrapper that detects Platform.OS=='web' && width>=900. On desktop: shows side-by-side 3-column layout with branded Kissan AI hero (field background + circular logo + stats) on left, phone-frame mockup in centre containing the full mobile app, and 8-item feature list on the right. On mobile (<900px) renders children directly — zero layout impact. Visually verified at 1920x900 — gorgeous branded landing."
+
+  - task: "Dark mode — cross-platform robust toggle"
+    implemented: true
+    working: true
+    file: "frontend/src/store.ts + theme.ts"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Fixed dark mode to work on both web AND native. On toggle: (1) applyTheme mutates colors object, (2) cache mode to localStorage (web) for pre-StyleSheet application on reload, (3) trigger Platform-aware reload: window.location.reload() on web, DevSettings.reload('theme-change') on native dev. Verified: desktop layout + phone-frame + mobile standalone all flip to dark navy + green accent theme."
+
       HIGH priority (all PASS):
       • GET /api/regions/states → 10 states incl. Punjab/Haryana/Maharashtra/Karnataka/UP.
       • GET /api/regions/districts/Punjab → 8 districts incl. Ludhiana/Moga/Patiala/Bathinda.
