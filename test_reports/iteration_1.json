@@ -1,0 +1,38 @@
+{
+  "summary": "Kissan AI backend 100% passing (20/20 pytest). Frontend landing UI renders cleanly with all testIDs wired, but a CRITICAL runtime error 'Cannot use import.meta outside a module' from zustand/middleware persist breaks the entire store on Expo Web. As a result: (1) 'Try Demo as Farmer' / 'Try Demo as Pilot' buttons do NOT navigate — onPress handler calls api.upsertProfile successfully but setUser/router.replace never completes because the zustand persist middleware crashes; (2) Language-picker clicks (Hindi/Punjabi) do NOT change any UI text because setLanguage in the store throws. This single root cause blocks every downstream flow (home tab, market, scan, community, profile, voice, drone booking, schemes, coming-soon), making meaningful E2E frontend testing impossible until it is fixed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "app/index.tsx (Landing)", "issue": "'Try Demo as Farmer' button does not navigate to /(tabs)/home. Root cause: zustand persist middleware throws 'Cannot use import.meta outside a module' at runtime on Expo Web, so setUser never fires → router.replace never called. Profile IS created in Mongo (verified via backend).", "testID": "demo-farmer-btn", "priority": "CRITICAL"},
+      {"component": "app/index.tsx (Landing)", "issue": "'Try Demo as Pilot' has same issue — no navigation.", "testID": "demo-pilot-btn", "priority": "CRITICAL"},
+      {"component": "app/index.tsx language picker", "issue": "Tapping Hindi/Punjabi tab visually highlights selection but text on page does NOT translate — setLanguage in zustand persist crashes silently.", "testID": "lang-hi / lang-pa", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "Entire authenticated app (Home/Market/Scan/Community/Profile/Voice/Drone/Schemes/Coming-soon)", "issue": "Unreachable via UI because landing cannot transition due to zustand persist crash. Backend APIs for every screen are working (validated by pytest).", "affected_testIDs": ["demo-farmer-btn", "demo-pilot-btn", "verify-otp-btn", "save-profile-btn"]}
+    ],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "src/store.ts", "issue": "zustand/middleware.mjs uses import.meta which Metro/Hermes web bundling does not support. Persist middleware throws 'Cannot use import.meta outside a module' → store never initialises → every set() call is a no-op on the web preview."}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_kissan_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "MAIN AGENT: Fix zustand persist import.meta error. Recommended options: (a) Wrap AsyncStorage with a Platform.OS==='web' branch using window.localStorage, (b) Pin zustand to a version whose middleware does not use import.meta (e.g. 4.4.x) and re-install via yarn, (c) Replace createJSONStorage(() => AsyncStorage) with a custom storage adapter, or (d) Skip persist on web using `Platform.OS !== 'web' ? persist(...) : ((s,g)=>({...}))`. Option (b) or (d) is the fastest fix.",
+    "After fix: re-run frontend E2E for demo-farmer flow, language switching, home weather card, mandi prices, marketplace listings, community posts+like, drone booking, voice modal, schemes filter, coming-soon stubs.",
+    "No backend changes needed — all 20 endpoints validated and persist correctly (scan fallback triggers on 429 as expected, mandi returns LIVE data, voice returns fallback gracefully)."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 687 lines — borderline acceptable; consider splitting into routers/ by domain (auth, mandi, community, drone) if it grows.",
+    "Backend correctly strips MongoDB _id via clean() helper and excludes in find().",
+    "Profile upsert is idempotent by phone — good.",
+    "Gemini 429 fallback paths tested and working for /smart-tasks, /voice, /scan — returns source='fallback' with realistic seed data as designed.",
+    "Frontend: No import.meta found in user code; the crash originates from node_modules/zustand/esm/middleware.mjs. Consider migration note in README for web builds."
+  ],
+  "updated_files": ["/app/backend/tests/test_kissan_api.py (new regression suite)"],
+  "success_rate": {"backend": "100% (20/20)", "frontend": "Only landing screen renders; all authenticated flows blocked by zustand persist crash — cannot measure beyond landing"},
+  "seed_data_creation": "None. Backend self-seeds community posts and marketplace listings on first GET.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Once main agent fixes zustand persist (see action_items), re-run landing → demo-farmer navigation; after that the full playbook of home/market/scan/community/profile/voice/drone/schemes/coming-soon needs full regression. Backend suite /app/backend/tests/test_kissan_api.py can be re-run as-is.",
+  "rca_of_issue": "ROOT CAUSE: /app/frontend/node_modules/zustand/esm/middleware.mjs uses the ES-module-only meta-property `import.meta` (likely for dev-mode source info). When Metro bundles for Expo Web, the produced bundle executes in a classic script context that does NOT permit import.meta, raising SyntaxError: 'Cannot use import.meta outside a module'. This uncaught parse-time error aborts evaluation of the persist middleware closure, so useStore() is an empty object: setUser/setLanguage silently do nothing. User-visible effects: 1) language picker has no effect, 2) demo login buttons are dead, 3) OTP verify path also dead. REPRODUCTION: open preview URL in browser devtools → Console shows 'Cannot use import.meta outside a module' on first load → click 'Try Demo as Farmer' → URL stays at '/'. MITIGATION (for main agent): easiest is `Platform.OS === 'web' ? undefined : createJSONStorage(() => AsyncStorage)` passed to persist options, combined with skipping persist on web via conditional wrapper, OR downgrade zustand (yarn add zustand@4.5.5)."
+}
