@@ -1,0 +1,111 @@
+{
+  "theme_and_archetype": {
+    "theme": "light",
+    "archetype": "1 (Organic & Earthy)",
+    "reasoning": "Agriculture, farming, and community tools require a grounded, trustworthy, and natural feel. The light theme with earthy greens and warm accents provides high legibility in outdoor sunlight, which is critical for farmers."
+  },
+  "colors": {
+    "primary": "#15803D",
+    "primary_light": "#DCFCE7",
+    "primary_dark": "#14532D",
+    "secondary": "#84CC16",
+    "background": "#F4F4F5",
+    "surface": "#FFFFFF",
+    "text_primary": "#18181B",
+    "text_secondary": "#52525B",
+    "text_tertiary": "#A1A1AA",
+    "accent_warning": "#F59E0B",
+    "accent_danger": "#EF4444",
+    "accent_info": "#0EA5E9",
+    "border": "#E4E4E7"
+  },
+  "typography": {
+    "strategy": "High legibility, multi-script support. English numbers/headers use Outfit for a modern tech feel. Body text relies on Noto Sans (or system default) to natively support Devanagari and Gurmukhi scripts without breaking layout.",
+    "heading_font": "Outfit (English), System Default (Hindi/Punjabi)",
+    "body_font": "System Default (sans-serif)",
+    "scales": {
+      "h1": "text-3xl font-bold tracking-tight text-zinc-900",
+      "h2": "text-2xl font-semibold tracking-tight text-zinc-900",
+      "h3": "text-xl font-semibold text-zinc-800",
+      "body": "text-base text-zinc-700",
+      "caption": "text-xs font-medium uppercase tracking-wider text-zinc-500"
+    }
+  },
+  "layout_and_spacing": {
+    "container_padding": "px-4 py-6",
+    "grid_gap": "gap-4",
+    "border_radius": {
+      "card": "rounded-2xl",
+      "button": "rounded-xl",
+      "badge": "rounded-full",
+      "module": "rounded-xl"
+    },
+    "shadows": {
+      "soft": "shadow-[0_4px_20px_rgba(0,0,0,0.04)]",
+      "medium": "shadow-[0_8px_30px_rgba(0,0,0,0.08)]",
+      "floating": "shadow-[0_8px_30px_rgba(21,128,61,0.25)]"
+    }
+  },
+  "components": {
+    "bottom_tabs": {
+      "description": "5 items: Home, Market, Scan, Community, Profile. Active tab uses primary color (#15803D) with a subtle scale up. Inactive tabs use #A1A1AA."
+    },
+    "fab_voice": {
+      "description": "Floating action button with a mic icon. Positioned right above the bottom nav or centered. Uses shadow-floating and a gradient or solid primary background."
+    },
+    "quick_action_grid": {
+      "description": "12 modules arranged in a 4-column grid. Each item has a white surface, rounded-xl, shadow-soft, containing a centralized icon (primary color) and text-xs label directly below it."
+    },
+    "weather_card": {
+      "description": "Hero card on Home dashboard. Uses a subtle sky-blue to warm-sun gradient (or solid #E0F2FE). Displays large current temp, and a horizontally scrollable 7-day forecast strip at the bottom."
+    },
+    "mandi_price_card": {
+      "description": "Horizontal layout. Left: Crop icon & name. Center: Current price with green/red indicator triangle. Right: SVG sparkline showing 7-day trend."
+    },
+    "crop_scanner": {
+      "description": "Camera view overlay with corner framing brackets. Bottom sheet pops up for results containing swipeable cards or tabs for Organic, Chemical, and Prevention."
+    },
+    "drone_radar": {
+      "description": "Used in drone pilot booking. A map or dark green background with concentric animated rings (using React Native Animated) expanding outwards to simulate scanning."
+    },
+    "community_feed": {
+      "description": "Standard feed with top tabs (Posts | Reels | Learn). Uses card UI for posts."
+    },
+    "coming_soon_stub": {
+      "description": "A simple centered UI with an illustration or icon, a 'Coming Soon' text, and a decorative indeterminate progress bar."
+    }
+  },
+  "accessibility_and_interactions": {
+    "touch_targets": "Minimum 48x48 points for all clickable elements to cater to field usage.",
+    "contrast": "Ensure white text on primary green buttons meets 4.5:1 ratio.",
+    "animations": "Subtle scale on press for grid items. Smooth bottom sheet slide-up for scanner and schemes wizard.",
+    "data_testid_convention": "All interactive elements MUST have a data-testid. Format: kebab-case, role-based. e.g., 'home-tab', 'voice-fab', 'mandi-card-wheat', 'otp-submit-button'."
+  },
+  "media_and_assets": {
+    "image_urls": [
+      {
+        "url": "https://images.pexels.com/photos/29039800/pexels-photo-29039800.jpeg",
+        "category": "hero_onboarding",
+        "description": "Indian farmer in field. Use for onboarding screen or community feed header."
+      },
+      {
+        "url": "https://images.pexels.com/photos/17160603/pexels-photo-17160603.jpeg",
+        "category": "market_placeholder",
+        "description": "Vegetable market stall. Use as placeholder for marketplace category headers or banners."
+      }
+    ],
+    "icons": "Lucide React Native (lucide-react-native). Use standard strokeWidth 2."
+  },
+  "instructions_to_main_agent": [
+    "CRITICAL: This is a React Native Expo application, NOT a web application. Do not use standard HTML elements like <div>, <span>, or standard web Shadcn components.",
+    "CRITICAL: The codebase uses .js files, NOT .tsx.",
+    "Implement UI using standard React Native components (<View>, <Text>, <TouchableOpacity>, <ScrollView>, <Image>).",
+    "If using NativeWind, apply Tailwind utility classes. If using StyleSheet, map the JSON design tokens to style objects.",
+    "For multi-language support (English, Hindi, Punjabi), rely on native text rendering. Ensure UTF-8 strings are passed correctly into <Text> components.",
+    "For the drone radar animation, use standard React Native `Animated` API (e.g., Animated.loop with Animated.timing for scale and opacity).",
+    "For Mandi price sparklines, use `react-native-svg`.",
+    "Do not use placeholder text for imagery - use the provided Unsplash/Pexels URLs or solid colored functional blocks.",
+    "All interactive elements must include a `data-testid` attribute for robust testing.",
+    "Organize navigation using React Navigation (createBottomTabNavigator, createStackNavigator)."
+  ]
+}
