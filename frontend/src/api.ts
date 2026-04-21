@@ -24,12 +24,29 @@ export const api = {
   smartTasks: (payload: any) => request<{ source: string; tasks: { icon: string; text: string; priority: string }[] }>(`/smart-tasks`, { method: 'POST', body: JSON.stringify(payload) }),
 
   // scan
-  scan: (user_id: string, image_base64: string, mime_type = 'image/jpeg') =>
-    request<any>(`/scan`, { method: 'POST', body: JSON.stringify({ user_id, image_base64, mime_type }) }),
+  scan: (user_id: string, image_base64: string, mime_type = 'image/jpeg', language = 'pa', village = '') =>
+    request<any>(`/scan`, { method: 'POST', body: JSON.stringify({ user_id, image_base64, mime_type, language, village }) }),
   getScans: (user_id: string) => request<any[]>(`/scans/${user_id}`),
 
   // voice
   voice: (payload: any) => request<{ source: string; answer: string }>(`/voice`, { method: 'POST', body: JSON.stringify(payload) }),
+  voiceCommand: (payload: any) => request<{ source: string; action: 'navigate'|'answer'; route: string; answer: string }>(`/voice-command`, { method: 'POST', body: JSON.stringify(payload) }),
+
+  // learning
+  learningCourses: () => request<any[]>(`/learning/courses`),
+  learningContent: (payload: any) => request<any>(`/learning/course-content`, { method: 'POST', body: JSON.stringify(payload) }),
+
+  // explore
+  exploreMethods: () => request<any[]>(`/explore/methods`),
+  exploreContent: (payload: any) => request<any>(`/explore/method-content`, { method: 'POST', body: JSON.stringify(payload) }),
+
+  // chat
+  chatConversations: (user_id: string) => request<any[]>(`/chat/conversations/${user_id}`),
+  chatThread: (a: string, b: string) => request<any[]>(`/chat/thread/${a}/${b}`),
+  chatSend: (payload: any) => request<any>(`/chat/send`, { method: 'POST', body: JSON.stringify(payload) }),
+  chatContacts: (owner_id: string) => request<any[]>(`/chat/contacts/${owner_id}`),
+  chatContactAdd: (payload: any) => request<any>(`/chat/contacts`, { method: 'POST', body: JSON.stringify(payload) }),
+  chatContactDelete: (id: string) => request<any>(`/chat/contacts/${id}`, { method: 'DELETE' }),
 
   // mandi
   mandi: (crop: string, state?: string) =>

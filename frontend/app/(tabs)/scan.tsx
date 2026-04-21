@@ -1,19 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity,
-  Image, ActivityIndicator, Alert, Platform,
+  Image, ActivityIndicator, Alert, Platform, Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
-import { Camera, ImageIcon, RotateCcw, Leaf, FlaskConical, Shield } from 'lucide-react-native';
+import { Camera, ImageIcon, RotateCcw, Leaf, FlaskConical, Shield, MapPin, PhoneCall, Store, TrendingDown } from 'lucide-react-native';
 import { useStore, ScanRecord } from '../../src/store';
 import { api } from '../../src/api';
 import { colors, radius, spacing, shadows, font } from '../../src/theme';
 
 export default function ScanScreen() {
   const { t } = useTranslation();
-  const { user, scanHistory, addScan } = useStore();
+  const { user, scanHistory, addScan, language } = useStore();
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
@@ -57,7 +57,7 @@ export default function ScanScreen() {
   const analyze = async (b64: string) => {
     setAnalyzing(true);
     try {
-      const res = await api.scan(user?.id || 'anon', b64, 'image/jpeg');
+      const res = await api.scan(user?.id || 'anon', b64, 'image/jpeg', language, user?.village || '');
       setResult(res);
       const rec: ScanRecord = {
         id: res.id,
@@ -166,6 +166,55 @@ export default function ScanScreen() {
                 <RemedyCard Icon={FlaskConical} title={t('scan.chemical')} color={colors.info} text={result.chemical} />
                 <RemedyCard Icon={Shield} title={t('scan.prevention')} color={colors.warning} text={result.prevention} />
 
+                {(result.steps || []).length > 0 && (
+                  <View style={styles.stepsCard}>
+                    <Text style={styles.stepsTitle}>📋 {t('scan2.steps')}</Text>
+                    {result.steps.map((s: string, i: number) => (
+                      <View key={i} style={styles.stepRow}>
+                        <View style={styles.stepNum}><Text style={styles.stepNumText}>{i + 1}</Text></View>
+                        <Text style={styles.stepText}>{s}</Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+
+                {result.yield_impact ? (
+                  <View style={styles.yieldCard}>
+                    <TrendingDown color={colors.danger} size={20} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.yieldTitle}>{t('scan2.yieldImpact')}</Text>
+                      <Text style={styles.yieldText}>{result.yield_impact}</Text>
+                    </View>
+                  </View>
+                ) : null}
+
+                {result.nearby?.dealers?.length > 0 && (
+                  <View style={styles.nearbyCard}>
+                    <View style={styles.nearbyHead}>
+                      <Store color={colors.primary} size={20} />
+                      <Text style={styles.nearbyTitle}>{t('scan2.nearby')}</Text>
+                    </View>
+                    {result.nearby.dealers.map((d: any, i: number) => (
+                      <View key={i} style={styles.dealerRow}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.dealerName}>{d.name}</Text>
+                          <Text style={styles.dealerMeta}>{d.type} · {d.distance_km} {t('nearby.km')} · ⭐ {d.rating}</Text>
+                        </View>
+                        <TouchableOpacity onPress={() => Linking.openURL(`tel:${d.phone}`).catch(() => {})} style={styles.dealerBtn}>
+                          <PhoneCall color={colors.primary} size={16} />
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => Linking.openURL(d.maps_query).catch(() => {})} style={styles.dealerBtn}>
+                          <MapPin color={colors.info} size={16} />
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                    <TouchableOpacity style={styles.mapsAllBtn} onPress={() => Linking.openURL(result.nearby.search_all_url).catch(() => {})} testID="maps-all">
+                      <MapPin color="#fff" size={16} />
+                      <Text style={styles.mapsAllText}>{t('nearby.searchAll')}</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
                 <TouchableOpacity style={styles.resetBtn} onPress={reset} testID="scan-reset">
                   <RotateCcw color={colors.primary} size={18} />
                   <Text style={styles.resetBtnText}>{t('scan.scanAnother')}</Text>
@@ -236,4 +285,25 @@ const styles = StyleSheet.create({
 
   resetBtn: { flexDirection: 'row', backgroundColor: colors.primaryLight, padding: 14, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 },
   resetBtnText: { color: colors.primary, fontWeight: '700' },
+
+  stepsCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: 10, ...shadows.soft, borderLeftWidth: 3, borderLeftColor: colors.primary },
+  stepsTitle: { ...font.h3, fontSize: 14, marginBottom: 10 },
+  stepRow: { flexDirection: 'row', gap: 10, paddingVertical: 6, alignItems: 'flex-start' },
+  stepNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  stepNumText: { color: '#fff', fontWeight: '800', fontSize: 11 },
+  stepText: { flex: 1, fontSize: 13, color: colors.textPrimary, lineHeight: 19 },
+
+  yieldCard: { flexDirection: 'row', gap: 10, backgroundColor: '#FEF2F2', borderRadius: radius.lg, padding: spacing.md, marginBottom: 10, borderWidth: 1, borderColor: colors.danger + '44', alignItems: 'center' },
+  yieldTitle: { fontSize: 12, fontWeight: '800', color: colors.danger, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 3 },
+  yieldText: { fontSize: 13, color: colors.textPrimary, lineHeight: 18 },
+
+  nearbyCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: 10, ...shadows.soft },
+  nearbyHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  nearbyTitle: { ...font.h3, fontSize: 14 },
+  dealerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border },
+  dealerName: { fontWeight: '700', fontSize: 13 },
+  dealerMeta: { fontSize: 11, color: colors.textSecondary, marginTop: 2 },
+  dealerBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
+  mapsAllBtn: { flexDirection: 'row', marginTop: 8, backgroundColor: colors.info, padding: 12, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  mapsAllText: { color: '#fff', fontWeight: '700', fontSize: 13 },
 });

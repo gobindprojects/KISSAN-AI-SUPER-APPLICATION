@@ -48,7 +48,7 @@ type State = {
 };
 
 const initial: State = {
-  userId: null, user: null, isAuthenticated: false, language: 'en',
+  userId: null, user: null, isAuthenticated: false, language: 'pa',
   weatherLocation: { name: 'Ludhiana, Punjab', lat: 30.901, lon: 75.857 },
   scanHistory: [],
 };

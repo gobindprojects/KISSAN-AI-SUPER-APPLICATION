@@ -5,17 +5,33 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Heart, MessageCircle, Share2, Plus, X, BadgeCheck, Play, BookOpen } from 'lucide-react-native';
+import { Heart, MessageCircle, Share2, Plus, X, BadgeCheck, Play, BookOpen, Pause } from 'lucide-react-native';
 import { useStore } from '../../src/store';
 import { api } from '../../src/api';
 import { colors, radius, spacing, shadows, font } from '../../src/theme';
+import { VideoView, useVideoPlayer } from 'expo-video';
 
 type Tab = 'posts' | 'reels' | 'learn';
 
-const REELS = [
-  { title: 'Zero-till wheat', views: '12K' }, { title: 'Drone spray basics', views: '8.2K' },
-  { title: 'Tomato staking trick', views: '23K' }, { title: 'Drip on a budget', views: '5.7K' },
-  { title: 'Spot bollworm early', views: '18K' }, { title: 'Compost in 45 days', views: '9.1K' },
+const REELS: { title: string; views: string; author: string; url: string; poster: string; emoji: string }[] = [
+  {
+    title: 'Zero-till wheat sowing',
+    views: '12K', author: 'PAU Ludhiana', emoji: '🌾',
+    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
+    poster: 'https://images.unsplash.com/photo-1560493676-04071c5f467b?w=400',
+  },
+  {
+    title: 'Drone spraying basics',
+    views: '8.2K', author: 'ICAR-IARI', emoji: '🚁',
+    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+    poster: 'https://images.unsplash.com/photo-1592982537447-7440770cbfc9?w=400',
+  },
+  {
+    title: 'Drip irrigation on a budget',
+    views: '23K', author: 'Krishi Jagran', emoji: '💧',
+    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
+    poster: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=400',
+  },
 ];
 
 const COURSES = [
@@ -193,21 +209,67 @@ function Posts() {
 
 function Reels() {
   const { t } = useTranslation();
+  const [activeIdx, setActiveIdx] = useState<number | null>(null);
   return (
-    <ScrollView contentContainerStyle={{ padding: spacing.lg }}>
-      <View style={styles.grid2}>
-        {REELS.map((r, i) => (
-          <View key={i} style={styles.reelCard}>
-            <View style={styles.reelThumb}>
-              <Play color="#fff" size={32} fill="#fff" />
-            </View>
-            <Text style={styles.reelTitle} numberOfLines={2}>{r.title}</Text>
-            <Text style={styles.reelViews}>👁 {r.views}</Text>
-          </View>
-        ))}
-      </View>
-      <Text style={styles.soonNote}>{t('community.reelsSoon')}</Text>
+    <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: 120 }}>
+      {REELS.map((r, i) => (
+        <ReelCard
+          key={i}
+          reel={r}
+          active={activeIdx === i}
+          onToggle={() => setActiveIdx(activeIdx === i ? null : i)}
+          testID={`reel-${i}`}
+        />
+      ))}
+      <Text style={styles.soonNote}>{t('community.moreReelsSoon')}</Text>
     </ScrollView>
+  );
+}
+
+function ReelCard({
+  reel, active, onToggle, testID,
+}: { reel: typeof REELS[0]; active: boolean; onToggle: () => void; testID?: string }) {
+  const player = useVideoPlayer(reel.url, (p) => {
+    p.loop = true;
+    p.muted = false;
+  });
+
+  useEffect(() => {
+    if (active) {
+      try { player.play(); } catch { /* ignore */ }
+    } else {
+      try { player.pause(); } catch { /* ignore */ }
+    }
+  }, [active]);
+
+  return (
+    <View style={styles.reelFull} testID={testID}>
+      {active ? (
+        <VideoView
+          player={player}
+          style={styles.reelVideo}
+          contentFit="cover"
+          nativeControls={false}
+          allowsPictureInPicture={false}
+        />
+      ) : (
+        <View style={[styles.reelThumbFull, { backgroundColor: colors.primaryDark }]}>
+          <Text style={{ fontSize: 64 }}>{reel.emoji}</Text>
+        </View>
+      )}
+      <TouchableOpacity style={styles.reelOverlay} onPress={onToggle} activeOpacity={0.85} testID={`reel-toggle-${testID}`}>
+        <View style={styles.reelPlayBtn}>
+          {active ? <Pause color="#fff" size={28} fill="#fff" /> : <Play color="#fff" size={28} fill="#fff" />}
+        </View>
+      </TouchableOpacity>
+      <View style={styles.reelMeta}>
+        <Text style={styles.reelTitleFull}>{reel.emoji} {reel.title}</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+          <Text style={styles.reelAuthor}>{reel.author}</Text>
+          <Text style={styles.reelViewsFull}>👁 {reel.views}</Text>
+        </View>
+      </View>
+    </View>
   );
 }
 
@@ -272,6 +334,16 @@ const styles = StyleSheet.create({
   reelTitle: { fontSize: 13, fontWeight: '600', marginTop: 6 },
   reelViews: { fontSize: 11, color: colors.textTertiary, marginTop: 2 },
   soonNote: { textAlign: 'center', color: colors.textTertiary, marginTop: 20, fontStyle: 'italic' },
+
+  reelFull: { marginBottom: spacing.lg, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.surface, ...shadows.soft, position: 'relative' },
+  reelVideo: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000' },
+  reelThumbFull: { width: '100%', aspectRatio: 16 / 9, alignItems: 'center', justifyContent: 'center' },
+  reelOverlay: { position: 'absolute', top: 0, left: 0, right: 0, aspectRatio: 16 / 9, alignItems: 'center', justifyContent: 'center' },
+  reelPlayBtn: { width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
+  reelMeta: { padding: spacing.md },
+  reelTitleFull: { ...font.h3, fontSize: 15 },
+  reelAuthor: { fontSize: 12, color: colors.textSecondary, fontWeight: '600' },
+  reelViewsFull: { fontSize: 12, color: colors.textTertiary },
 
   courseCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: 10, ...shadows.soft },
   courseIcon: { width: 48, height: 48, borderRadius: radius.md, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },

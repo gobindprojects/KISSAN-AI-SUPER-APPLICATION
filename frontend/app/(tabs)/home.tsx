@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity,
-  ActivityIndicator, RefreshControl,
+  ActivityIndicator, RefreshControl, Modal, TextInput, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -9,9 +9,10 @@ import { useTranslation } from 'react-i18next';
 import {
   Scan, LineChart, Plane, FileText, Droplets, Bug, Snowflake, TrendingUp,
   Target, Recycle, Sprout, CloudSun, RefreshCw, MapPin, Bell, Mic,
+  BookOpen, Globe, MessageCircle, X, Search,
 } from 'lucide-react-native';
 import { useStore } from '../../src/store';
-import { api, fetchWeather, weatherIcon } from '../../src/api';
+import { api, fetchWeather, weatherIcon, searchPlaces } from '../../src/api';
 import { colors, radius, spacing, shadows, font } from '../../src/theme';
 
 const QUICK_ACTIONS = [
@@ -19,14 +20,14 @@ const QUICK_ACTIONS = [
   { key: 'mandi', route: '/(tabs)/market', Icon: LineChart, color: '#0EA5E9' },
   { key: 'drone', route: '/drone-booking', Icon: Plane, color: '#8B5CF6' },
   { key: 'schemes', route: '/schemes', Icon: FileText, color: '#F59E0B' },
-  { key: 'irrigation', route: '/coming-soon?module=irrigation', Icon: Droplets, color: '#06B6D4' },
+  { key: 'learning', route: '/learning', Icon: BookOpen, color: '#10B981', labelKey: 'learning.title' },
+  { key: 'explore', route: '/explore', Icon: Globe, color: '#EC4899', labelKey: 'explore.title' },
+  { key: 'chat', route: '/chat', Icon: MessageCircle, color: '#6366F1', labelKey: 'chat.title' },
+  { key: 'irrigation', route: '/modules/irrigation', Icon: Droplets, color: '#06B6D4' },
+  { key: 'waste', route: '/modules/waste', Icon: Recycle, color: '#84CC16' },
+  { key: 'precision', route: '/modules/precision', Icon: Target, color: '#F97316' },
+  { key: 'advisory', route: '/modules/advisory', Icon: CloudSun, color: '#EAB308' },
   { key: 'pest', route: '/coming-soon?module=pest', Icon: Bug, color: '#EF4444' },
-  { key: 'coldStorage', route: '/coming-soon?module=coldStorage', Icon: Snowflake, color: '#3B82F6' },
-  { key: 'yield', route: '/coming-soon?module=yield', Icon: TrendingUp, color: '#10B981' },
-  { key: 'precision', route: '/coming-soon?module=precision', Icon: Target, color: '#F97316' },
-  { key: 'waste', route: '/coming-soon?module=waste', Icon: Recycle, color: '#84CC16' },
-  { key: 'greenhouse', route: '/coming-soon?module=greenhouse', Icon: Sprout, color: '#22C55E' },
-  { key: 'advisory', route: '/coming-soon?module=advisory', Icon: CloudSun, color: '#EAB308' },
 ];
 
 type Task = { icon: string; text: string; priority: string };
@@ -34,13 +35,16 @@ type Task = { icon: string; text: string; priority: string };
 export default function Home() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { user, weatherLocation, language } = useStore();
+  const { user, weatherLocation, language, setWeatherLocation } = useStore();
   const [weather, setWeather] = useState<any>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [tasksSource, setTasksSource] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [taskLoading, setTaskLoading] = useState(false);
+  const [locPickerOpen, setLocPickerOpen] = useState(false);
+  const [locQuery, setLocQuery] = useState('');
+  const [locResults, setLocResults] = useState<any[]>([]);
 
   const loadWeather = async () => {
     try {
@@ -117,12 +121,16 @@ export default function Home() {
           <View style={{ flex: 1 }}>
             <Text style={styles.greeting}>{t('dashboard.greeting')},</Text>
             <Text style={styles.userName}>{user?.name || 'Farmer'} 👋</Text>
-            <TouchableOpacity style={styles.locationPill} testID="location-pill">
+            <TouchableOpacity style={styles.locationPill} onPress={() => setLocPickerOpen(true)} testID="location-pill">
               <MapPin size={12} color={colors.textSecondary} />
               <Text style={styles.locationText}>{weatherLocation.name}</Text>
+              <Text style={styles.locationChange}>{' · ' + t('location.change')}</Text>
             </TouchableOpacity>
           </View>
-          <TouchableOpacity style={styles.bell} testID="notif-bell">
+          <TouchableOpacity style={styles.bell} onPress={() => router.push('/chat')} testID="chat-header">
+            <MessageCircle color={colors.textPrimary} size={22} />
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.bell, { marginLeft: 6 }]} testID="notif-bell">
             <Bell color={colors.textPrimary} size={22} />
           </TouchableOpacity>
         </View>
@@ -216,13 +224,59 @@ export default function Home() {
               <View style={[styles.gridIconWrap, { backgroundColor: a.color + '18' }]}>
                 <a.Icon color={a.color} size={24} strokeWidth={2.2} />
               </View>
-              <Text style={styles.gridLabel} numberOfLines={2}>{t(`modules.${a.key}`)}</Text>
+              <Text style={styles.gridLabel} numberOfLines={2}>{a.labelKey ? t(a.labelKey) : t(`modules.${a.key}`)}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
         <View style={{ height: 80 }} />
       </ScrollView>
+
+      {/* Location picker */}
+      <Modal visible={locPickerOpen} animationType="slide" transparent onRequestClose={() => setLocPickerOpen(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{t('location.change')}</Text>
+              <TouchableOpacity onPress={() => setLocPickerOpen(false)}><X color={colors.textSecondary} size={24} /></TouchableOpacity>
+            </View>
+            <View style={styles.locSearchBar}>
+              <Search color={colors.textTertiary} size={18} />
+              <TextInput
+                style={styles.locSearchInput}
+                placeholder={t('location.search')}
+                placeholderTextColor={colors.textTertiary}
+                value={locQuery}
+                onChangeText={async (v) => {
+                  setLocQuery(v);
+                  if (v.length > 1) {
+                    try { setLocResults(await searchPlaces(v)); } catch { setLocResults([]); }
+                  }
+                }}
+                testID="loc-search-input"
+              />
+            </View>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {locResults.map((r, i) => (
+                <TouchableOpacity
+                  key={i}
+                  style={styles.locRow}
+                  onPress={() => {
+                    setWeatherLocation({ name: `${r.name}${r.admin1 ? ', ' + r.admin1 : ''}`, lat: r.latitude, lon: r.longitude });
+                    setLocPickerOpen(false);
+                    setLocQuery('');
+                    setLocResults([]);
+                  }}
+                  testID={`loc-result-${i}`}
+                >
+                  <MapPin color={colors.primary} size={16} />
+                  <Text style={styles.locRowText}>{r.name}{r.admin1 ? `, ${r.admin1}` : ''}{r.country_code ? ` · ${r.country_code}` : ''}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
 
       {/* Floating voice AI button */}
       <TouchableOpacity
@@ -302,4 +356,13 @@ const styles = StyleSheet.create({
     width: 58, height: 58, borderRadius: 29, backgroundColor: colors.primary,
     alignItems: 'center', justifyContent: 'center', ...shadows.floating,
   },
+  locationChange: { fontSize: 11, color: colors.primary, fontWeight: '600' },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  modalSheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: spacing.lg, maxHeight: '85%' },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.lg },
+  modalTitle: { ...font.h2, fontSize: 20 },
+  locSearchBar: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: 14, gap: 8, marginBottom: 10 },
+  locSearchInput: { flex: 1, padding: 12, fontSize: 15, color: colors.textPrimary },
+  locRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
+  locRowText: { fontSize: 14, color: colors.textPrimary },
 });

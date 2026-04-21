@@ -43,6 +43,8 @@ const en = {
     price: 'Price', description: 'Description', grade: 'Grade',
     postSell: 'Post a buy/sell listing', seller: 'Seller',
     listingsEmpty: 'No listings yet. Be the first!',
+    category: 'Category',
+    catAll: 'All', catCrops: 'Crops', catTools: 'Tools', catLivestock: 'Livestock', catInputs: 'Inputs', catServices: 'Services',
   },
   schemes: {
     title: 'Government Schemes', state: 'State', landSize: 'Land size (acres)',
@@ -54,8 +56,7 @@ const en = {
     posts: 'Posts', reels: 'Reels', learn: 'Learn',
     newPost: 'Share with community', postText: "What's on your mind?",
     postType: 'Post type', types: { story: 'Story', advisory: 'Advisory', question: 'Question', learning: 'Learning' },
-    publish: 'Publish', reelsSoon: 'Reels coming soon', coursesSoon: 'Full courses coming soon',
-  },
+    publish: 'Publish', reelsSoon: 'Reels coming soon', coursesSoon: 'Full courses coming soon', moreReelsSoon: 'More reels coming soon' },
   drone: {
     title: 'Book a Drone', findPilots: 'Find Pilots', searching: 'Searching pilots within 30km...',
     acres: 'Acres to spray', chemical: 'Chemical / fertilizer', date: 'Preferred date',
@@ -70,6 +71,12 @@ const en = {
     myListings: 'My listings', save: 'Save',
   },
   common: { back: 'Back', save: 'Save', cancel: 'Cancel', loading: 'Loading…', offline: 'Offline', comingSoon: 'Coming soon', notifyMe: "Notify me", retry: 'Retry', done: 'Done' },
+  learning: { title: 'Learning Hub', subtitle: 'Free farming courses in your language', topics: 'Topics', lessons: 'Lessons', startCourse: 'Start Course', keyTips: 'Key tips', summary: 'Summary', speak: 'Read aloud', stop: 'Stop' },
+  explore: { title: 'Explore Methods', subtitle: 'Learn what farmers do worldwide', method: 'Method', overview: 'Overview', howWorks: 'How it works', indiaAdoption: 'Adopting in India', benefits: 'Benefits', challenges: 'Challenges' },
+  chat: { title: 'Messages', contacts: 'Contacts', addContact: 'Add contact', noMessages: 'No messages yet', typeMessage: 'Type a message…', send: 'Send', call: 'Call', saveContact: 'Save', name: 'Name', phone: 'Phone', country: 'Country', role: 'Role' },
+  nearby: { title: 'Nearby agri stores', searchAll: 'View all on Google Maps', km: 'km away' },
+  scan2: { steps: 'Step-by-step treatment', yieldImpact: 'Yield impact', nearby: 'Nearby solution stores', resultLang: 'Answer language' },
+  location: { change: 'Change location', search: 'Search any city…', useGps: 'Use my location' },
   comingSoon: {
     irrigation: { title: 'Smart Irrigation', desc: 'IoT soil moisture gauges, auto-irrigation with rain-skip rules, water usage logs and push alerts.' },
     pest: { title: 'Pest Monitor', desc: 'Regional pest outbreak heatmap, IoT smart trap dashboards, risk scoring and spray recommendations.' },
@@ -123,6 +130,8 @@ const hi = {
     price: 'मूल्य', description: 'विवरण', grade: 'ग्रेड',
     postSell: 'खरीद/बिक्री पोस्ट करें', seller: 'विक्रेता',
     listingsEmpty: 'अभी कोई लिस्टिंग नहीं। पहले बनें!',
+    category: 'श्रेणी',
+    catAll: 'सभी', catCrops: 'फ़सल', catTools: 'औज़ार', catLivestock: 'पशुधन', catInputs: 'कृषि इनपुट', catServices: 'सेवाएँ',
   },
   schemes: {
     title: 'सरकारी योजनाएँ', state: 'राज्य', landSize: 'ज़मीन (एकड़)',
@@ -134,8 +143,7 @@ const hi = {
     posts: 'पोस्ट', reels: 'रील्स', learn: 'सीखें',
     newPost: 'समुदाय में साझा करें', postText: 'आपके मन में क्या है?',
     postType: 'पोस्ट प्रकार', types: { story: 'कहानी', advisory: 'सलाह', question: 'प्रश्न', learning: 'शिक्षा' },
-    publish: 'प्रकाशित करें', reelsSoon: 'रील्स जल्द', coursesSoon: 'कोर्स जल्द',
-  },
+    publish: 'प्रकाशित करें', reelsSoon: 'रील्स जल्द', coursesSoon: 'कोर्स जल्द', moreReelsSoon: 'और रील्स जल्द आ रही हैं' },
   drone: {
     title: 'ड्रोन बुक करें', findPilots: 'पायलट खोजें', searching: '30km के भीतर पायलट खोज रहे हैं...',
     acres: 'एकड़', chemical: 'रसायन / खाद', date: 'तारीख',
@@ -150,6 +158,12 @@ const hi = {
     myListings: 'मेरी लिस्टिंग', save: 'सहेजें',
   },
   common: { back: 'वापस', save: 'सहेजें', cancel: 'रद्द', loading: 'लोड हो रहा है…', offline: 'ऑफ़लाइन', comingSoon: 'जल्द आ रहा है', notifyMe: 'सूचित करें', retry: 'पुनः प्रयास', done: 'हो गया' },
+  learning: { title: 'सीखने का केंद्र', subtitle: 'आपकी भाषा में निःशुल्क कोर्स', topics: 'विषय', lessons: 'पाठ', startCourse: 'कोर्स शुरू करें', keyTips: 'मुख्य सुझाव', summary: 'सारांश', speak: 'पढ़ कर सुनाएँ', stop: 'रोकें' },
+  explore: { title: 'विधियाँ खोजें', subtitle: 'दुनिया भर के किसान क्या करते हैं', method: 'विधि', overview: 'सारांश', howWorks: 'कैसे काम करती है', indiaAdoption: 'भारत में अपनाना', benefits: 'लाभ', challenges: 'चुनौतियाँ' },
+  chat: { title: 'संदेश', contacts: 'संपर्क', addContact: 'संपर्क जोड़ें', noMessages: 'अभी कोई संदेश नहीं', typeMessage: 'संदेश लिखें…', send: 'भेजें', saveContact: 'सहेजें', name: 'नाम', phone: 'फ़ोन', country: 'देश', role: 'भूमिका', international: 'अंतर्राष्ट्रीय' },
+  nearby: { title: 'नज़दीकी कृषि दुकानें', searchAll: 'Google Maps पर देखें', km: 'km दूर' },
+  scan2: { steps: 'इलाज के चरण', yieldImpact: 'उपज पर असर', nearby: 'नज़दीकी समाधान दुकानें', resultLang: 'उत्तर की भाषा' },
+  location: { change: 'स्थान बदलें', search: 'कोई भी शहर खोजें…', useGps: 'मेरा स्थान उपयोग करें' },
   comingSoon: {
     irrigation: { title: 'स्मार्ट सिंचाई', desc: 'IoT मिट्टी नमी, ऑटो सिंचाई, बारिश पर रोक, पानी खर्च लॉग।' },
     pest: { title: 'कीट निगरानी', desc: 'क्षेत्रीय कीट हीटमैप, स्मार्ट ट्रैप, जोखिम स्कोरिंग।' },
@@ -203,6 +217,8 @@ const pa = {
     price: 'ਕੀਮਤ', description: 'ਵੇਰਵਾ', grade: 'ਗ੍ਰੇਡ',
     postSell: 'ਖਰੀਦ/ਵਿਕਰੀ ਲਿਸਟਿੰਗ', seller: 'ਵਿਕਰੇਤਾ',
     listingsEmpty: 'ਹਾਲੇ ਕੋਈ ਲਿਸਟਿੰਗ ਨਹੀਂ। ਪਹਿਲੇ ਬਣੋ!',
+    category: 'ਸ਼੍ਰੇਣੀ',
+    catAll: 'ਸਾਰੇ', catCrops: 'ਫ਼ਸਲਾਂ', catTools: 'ਔਜ਼ਾਰ', catLivestock: 'ਪਸ਼ੂਧਨ', catInputs: 'ਖੇਤੀ ਇਨਪੁੱਟ', catServices: 'ਸੇਵਾਵਾਂ',
   },
   schemes: {
     title: 'ਸਰਕਾਰੀ ਯੋਜਨਾਵਾਂ', state: 'ਰਾਜ', landSize: 'ਜ਼ਮੀਨ (ਏਕੜ)',
@@ -214,8 +230,7 @@ const pa = {
     posts: 'ਪੋਸਟਾਂ', reels: 'ਰੀਲਾਂ', learn: 'ਸਿੱਖੋ',
     newPost: 'ਸਮੁਦਾਏ ਨਾਲ ਸਾਂਝਾ ਕਰੋ', postText: 'ਕੀ ਮਨ ਵਿੱਚ ਹੈ?',
     postType: 'ਪੋਸਟ ਕਿਸਮ', types: { story: 'ਕਹਾਣੀ', advisory: 'ਸਲਾਹ', question: 'ਸਵਾਲ', learning: 'ਸਿੱਖਿਆ' },
-    publish: 'ਪ੍ਰਕਾਸ਼ਿਤ', reelsSoon: 'ਰੀਲਾਂ ਜਲਦੀ', coursesSoon: 'ਕੋਰਸ ਜਲਦੀ',
-  },
+    publish: 'ਪ੍ਰਕਾਸ਼ਿਤ', reelsSoon: 'ਰੀਲਾਂ ਜਲਦੀ', coursesSoon: 'ਕੋਰਸ ਜਲਦੀ', moreReelsSoon: 'ਹੋਰ ਰੀਲਾਂ ਜਲਦੀ ਆ ਰਹੀਆਂ ਹਨ' },
   drone: {
     title: 'ਡਰੋਨ ਬੁੱਕ ਕਰੋ', findPilots: 'ਪਾਇਲਟ ਲੱਭੋ', searching: '30km ਵਿੱਚ ਪਾਇਲਟ ਲੱਭ ਰਹੇ...',
     acres: 'ਏਕੜ', chemical: 'ਰਸਾਇਣ / ਖਾਦ', date: 'ਤਾਰੀਖ',
@@ -230,6 +245,12 @@ const pa = {
     myListings: 'ਮੇਰੀਆਂ ਲਿਸਟਿੰਗਾਂ', save: 'ਸੇਵ',
   },
   common: { back: 'ਵਾਪਸ', save: 'ਸੇਵ', cancel: 'ਰੱਦ', loading: 'ਲੋਡ ਹੋ ਰਿਹਾ…', offline: 'ਆਫ਼ਲਾਈਨ', comingSoon: 'ਜਲਦੀ ਆ ਰਿਹਾ', notifyMe: 'ਸੂਚਿਤ ਕਰੋ', retry: 'ਦੁਬਾਰਾ', done: 'ਹੋ ਗਿਆ' },
+  learning: { title: 'ਸਿੱਖਣ ਦਾ ਕੇਂਦਰ', subtitle: 'ਤੁਹਾਡੀ ਭਾਸ਼ਾ ਵਿੱਚ ਮੁਫ਼ਤ ਕੋਰਸ', topics: 'ਵਿਸ਼ੇ', lessons: 'ਪਾਠ', startCourse: 'ਕੋਰਸ ਸ਼ੁਰੂ ਕਰੋ', keyTips: 'ਮੁੱਖ ਨੁਕਤੇ', summary: 'ਸਾਰਾਂਸ਼', speak: 'ਪੜ੍ਹ ਕੇ ਸੁਣਾਓ', stop: 'ਰੋਕੋ' },
+  explore: { title: 'ਵਿਧੀਆਂ ਖੋਜੋ', subtitle: 'ਦੁਨੀਆ ਭਰ ਦੇ ਕਿਸਾਨ ਕੀ ਕਰਦੇ ਹਨ', method: 'ਵਿਧੀ', overview: 'ਸੰਖੇਪ', howWorks: 'ਕਿਵੇਂ ਕੰਮ ਕਰਦੀ', indiaAdoption: 'ਭਾਰਤ ਵਿੱਚ ਅਪਣਾਉਣਾ', benefits: 'ਲਾਭ', challenges: 'ਚੁਣੌਤੀਆਂ' },
+  chat: { title: 'ਸੁਨੇਹੇ', contacts: 'ਸੰਪਰਕ', addContact: 'ਸੰਪਰਕ ਜੋੜੋ', noMessages: 'ਹਾਲੇ ਕੋਈ ਸੁਨੇਹਾ ਨਹੀਂ', typeMessage: 'ਸੁਨੇਹਾ ਲਿਖੋ…', send: 'ਭੇਜੋ', saveContact: 'ਸੇਵ', name: 'ਨਾਮ', phone: 'ਫ਼ੋਨ', country: 'ਦੇਸ਼', role: 'ਭੂਮਿਕਾ', international: 'ਅੰਤਰਰਾਸ਼ਟਰੀ' },
+  nearby: { title: 'ਨੇੜਲੀਆਂ ਖੇਤੀ ਦੁਕਾਨਾਂ', searchAll: 'Google Maps ਤੇ ਸਾਰੇ ਵੇਖੋ', km: 'km ਦੂਰ' },
+  scan2: { steps: 'ਇਲਾਜ ਦੇ ਕਦਮ', yieldImpact: 'ਉਪਜ ਤੇ ਅਸਰ', nearby: 'ਨੇੜਲੀਆਂ ਹੱਲ ਦੁਕਾਨਾਂ', resultLang: 'ਜਵਾਬ ਦੀ ਭਾਸ਼ਾ' },
+  location: { change: 'ਸਥਾਨ ਬਦਲੋ', search: 'ਕੋਈ ਵੀ ਸ਼ਹਿਰ ਲੱਭੋ…', useGps: 'ਮੇਰੀ ਥਾਂ ਵਰਤੋ' },
   comingSoon: {
     irrigation: { title: 'ਸਮਾਰਟ ਸਿੰਚਾਈ', desc: 'IoT ਮਿੱਟੀ ਨਮੀ, ਆਟੋ ਸਿੰਚਾਈ, ਬਾਰਿਸ਼ ਸਕਿੱਪ।' },
     pest: { title: 'ਕੀੜਾ ਨਿਗਰਾਨੀ', desc: 'ਹੀਟਮੈਪ, ਸਮਾਰਟ ਟਰੈਪ, ਜੋਖਮ ਸਕੋਰ।' },
@@ -244,7 +265,7 @@ const pa = {
 
 i18n.use(initReactI18next).init({
   resources: { en: { translation: en }, hi: { translation: hi }, pa: { translation: pa } },
-  lng: 'en',
+  lng: 'pa',
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
 });

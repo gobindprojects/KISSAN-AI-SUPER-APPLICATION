@@ -133,6 +133,8 @@ class ScanIn(BaseModel):
     user_id: str
     image_base64: str
     mime_type: Optional[str] = "image/jpeg"
+    language: Optional[str] = "pa"
+    village: Optional[str] = ""
 
 class SmartTasksIn(BaseModel):
     crops: List[str] = []
@@ -179,12 +181,56 @@ class ListingIn(BaseModel):
     seller_id: str
     seller_name: str
     type: str  # B2B / P2P
+    category: Optional[str] = "crops"  # crops / tools / livestock / inputs / services
     crop: str
     grade: Optional[str] = ""
     qty: str
     price: str
     description: Optional[str] = ""
     village: Optional[str] = ""
+
+
+# New: learning, explore, chat, contact
+class LearningContentIn(BaseModel):
+    topic_id: str
+    title: str
+    language: Optional[str] = "pa"
+    crops: Optional[List[str]] = []
+    state: Optional[str] = "Punjab"
+
+
+class ExploreContentIn(BaseModel):
+    method_id: str
+    title: str
+    country: str
+    language: Optional[str] = "pa"
+    crops: Optional[List[str]] = []
+
+
+class ChatSendIn(BaseModel):
+    from_id: str
+    from_name: str
+    to_id: str
+    to_name: Optional[str] = ""
+    text: str
+
+
+class ContactIn(BaseModel):
+    owner_id: str
+    name: str
+    phone: str
+    country_code: Optional[str] = "+91"
+    role: Optional[str] = "farmer"
+    village: Optional[str] = ""
+
+
+class VoiceCommandIn(BaseModel):
+    user_id: Optional[str] = ""
+    text: str
+    language: Optional[str] = "pa"
+    role: Optional[str] = "farmer"
+    crops: Optional[List[str]] = []
+    state: Optional[str] = "Punjab"
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -277,11 +323,18 @@ SEED_POSTS = [
 ]
 
 SEED_LISTINGS = [
-    {"type": "B2B", "crop": "Wheat", "grade": "FAQ", "qty": "120 qtl", "price": "₹2,310/qtl", "seller_name": "Baldev Singh", "village": "Moga", "description": "Fresh harvest, clean grain, ready for pickup."},
-    {"type": "P2P", "crop": "Tractor Rental — Sonalika 60HP", "grade": "", "qty": "Per day", "price": "₹1,200/day", "seller_name": "Manjit Singh", "village": "Patiala", "description": "Well-maintained tractor with driver optional."},
-    {"type": "B2B", "crop": "Basmati Paddy 1121", "grade": "Premium", "qty": "80 qtl", "price": "₹4,200/qtl", "seller_name": "Gurdeep Kaur", "village": "Amritsar", "description": "Premium long-grain basmati, moisture tested."},
-    {"type": "P2P", "crop": "Combine Harvester", "grade": "", "qty": "Per acre", "price": "₹2,000/acre", "seller_name": "Sukhwinder", "village": "Bathinda", "description": "John Deere combine available for Oct season."},
-    {"type": "B2B", "crop": "Mustard", "grade": "FAQ", "qty": "45 qtl", "price": "₹5,750/qtl", "seller_name": "Harjit Singh", "village": "Ludhiana", "description": "Clean mustard seed, oil content 38%+."},
+    {"type": "B2B", "category": "crops", "crop": "Wheat", "grade": "FAQ", "qty": "120 qtl", "price": "₹2,310/qtl", "seller_name": "Baldev Singh", "village": "Moga", "description": "Fresh harvest, clean grain, ready for pickup."},
+    {"type": "P2P", "category": "tools", "crop": "Tractor Rental — Sonalika 60HP", "grade": "", "qty": "Per day", "price": "₹1,200/day", "seller_name": "Manjit Singh", "village": "Patiala", "description": "Well-maintained tractor with driver optional."},
+    {"type": "B2B", "category": "crops", "crop": "Basmati Paddy 1121", "grade": "Premium", "qty": "80 qtl", "price": "₹4,200/qtl", "seller_name": "Gurdeep Kaur", "village": "Amritsar", "description": "Premium long-grain basmati, moisture tested."},
+    {"type": "P2P", "category": "tools", "crop": "Combine Harvester", "grade": "", "qty": "Per acre", "price": "₹2,000/acre", "seller_name": "Sukhwinder", "village": "Bathinda", "description": "John Deere combine available for Oct season."},
+    {"type": "B2B", "category": "crops", "crop": "Mustard", "grade": "FAQ", "qty": "45 qtl", "price": "₹5,750/qtl", "seller_name": "Harjit Singh", "village": "Ludhiana", "description": "Clean mustard seed, oil content 38%+."},
+    {"type": "P2P", "category": "tools", "crop": "DJI Agras T40 Drone (rent)", "grade": "", "qty": "Per acre", "price": "₹400/acre", "seller_name": "Harjinder Singh", "village": "Ludhiana", "description": "Certified pilot included. 30+ km radius."},
+    {"type": "P2P", "category": "livestock", "crop": "Murrah Buffalo — 10L/day", "grade": "", "qty": "1 animal", "price": "₹95,000", "seller_name": "Gurmeet Kaur", "village": "Karnal", "description": "3-year old Murrah, healthy, vaccinated."},
+    {"type": "P2P", "category": "livestock", "crop": "Giriraja Chicks", "grade": "", "qty": "50 chicks", "price": "₹3,200", "seller_name": "Rajinder Pal", "village": "Patiala", "description": "Dual-purpose breed. Vaccinated."},
+    {"type": "B2B", "category": "inputs", "crop": "Organic Neem Cake", "grade": "Certified", "qty": "1 ton", "price": "₹28,000", "seller_name": "KVK Ludhiana", "village": "Ludhiana", "description": "Cold-pressed neem cake fertilizer — 4% azadirachtin."},
+    {"type": "B2B", "category": "inputs", "crop": "PUSA Bio-Decomposer", "grade": "", "qty": "4 capsules/acre", "price": "₹20/acre", "seller_name": "ICAR-IARI", "village": "Delhi", "description": "Free via PPCB portal for paddy-growing states."},
+    {"type": "P2P", "category": "services", "crop": "Custom Spraying Service", "grade": "", "qty": "Per acre", "price": "₹350/acre", "seller_name": "Sukhdev Singh", "village": "Jalandhar", "description": "Drone spraying with chemicals included."},
+    {"type": "P2P", "category": "services", "crop": "Soil Testing + Report", "grade": "", "qty": "Per sample", "price": "₹250", "seller_name": "AgriLab Moga", "village": "Moga", "description": "12-parameter NPK + micronutrient test, 3-day report."},
 ]
 
 
@@ -360,40 +413,83 @@ async def smart_tasks(payload: SmartTasksIn):
 # ═══════════════════════════════════════════════════════════════
 # Crop scan (Gemini Vision)
 # ═══════════════════════════════════════════════════════════════
-SCAN_PROMPT = (
+SCAN_PROMPT_TEMPLATE = (
     "You are an expert agricultural plant pathologist AI trained on Indian crops. "
     "Analyze this crop/plant image carefully and identify any diseases, pests, or nutrient deficiencies.\n\n"
+    "IMPORTANT: Write ALL text fields (disease name note, organic, chemical, prevention, steps) in {lang_name}. "
+    "Be DETAILED — at least 3 sentences per treatment section with dosage, frequency and local Indian product names.\n\n"
     "Respond ONLY with valid JSON (no markdown code blocks, no extra text):\n"
-    "{\n"
+    "{{\n"
     '  "crop": "crop name in English",\n'
     '  "disease": "full disease name with scientific name in parentheses if applicable",\n'
     '  "confidence": 87,\n'
     '  "severity": "mild",\n'
-    '  "organic": "specific organic/biological treatment with dosage relevant to Indian farming",\n'
-    '  "chemical": "specific chemical treatment with product name and dosage",\n'
-    '  "prevention": "3-4 bullet-style prevention tips",\n'
+    '  "organic": "detailed organic/biological treatment in {lang_name} with dosage",\n'
+    '  "chemical": "detailed chemical treatment in {lang_name} with product names + dosage",\n'
+    '  "prevention": "4-5 prevention tips in {lang_name}",\n'
+    '  "steps": ["step 1 in {lang_name}", "step 2 in {lang_name}", "step 3 in {lang_name}", "step 4 in {lang_name}"],\n'
+    '  "yield_impact": "expected yield loss % if untreated, in {lang_name}",\n'
     '  "is_healthy": false\n'
-    "}\n\n"
+    "}}\n\n"
     "Rules:\n"
     "- severity must be exactly one of: mild, moderate, severe\n"
     "- confidence is integer 0-100\n"
-    "- If the plant looks healthy, set is_healthy=true and disease=\"Healthy Plant\"\n"
-    "- All advice must be relevant to Indian farming conditions and available products"
+    "- If plant looks healthy, set is_healthy=true and disease=\"Healthy Plant\"\n"
+    "- All advice relevant to Indian farming conditions and products\n"
+    "- steps array must have 4 concrete chronological actions"
 )
+
+# Demo nearby agri-input dealers — generated per village with Google Maps query
+def nearby_products(village: str, disease: str, language: str = "pa") -> Dict[str, Any]:
+    v = village or "Ludhiana"
+    dealers = [
+        {"name": "Kisan Agri Store", "type": "Seeds & Fertilizers", "distance_km": 1.2, "phone": "+919876543301", "rating": 4.6},
+        {"name": "Punjab Farm Solutions", "type": "Pesticides & Biologicals", "distance_km": 2.8, "phone": "+919876543302", "rating": 4.4},
+        {"name": "IFFCO Kisan Seva Kendra", "type": "Fertilizer / Input Store", "distance_km": 3.5, "phone": "+919876543303", "rating": 4.8},
+        {"name": "Krishi Vigyan Kendra (KVK)", "type": "Advisory + Bio-inputs", "distance_km": 4.7, "phone": "+919876543304", "rating": 4.9},
+        {"name": "Shakti Agrotech", "type": "Sprayers & Chemicals", "distance_km": 5.3, "phone": "+919876543305", "rating": 4.3},
+    ]
+    for d in dealers:
+        d["village"] = v
+        d["maps_query"] = f"https://www.google.com/maps/search/?api=1&query={d['name'].replace(' ', '+')}+{v.replace(' ', '+')}"
+    search_url = f"https://www.google.com/maps/search/?api=1&query=agri+input+store+near+{v.replace(' ', '+')}"
+    return {"dealers": dealers, "search_all_url": search_url}
+
 
 @api.post("/scan")
 async def crop_scan(payload: ScanIn):
-    # Strip data:image/...;base64, prefix if present
+    lang = payload.language or "pa"
+    lang_name = {"en": "English", "hi": "Hindi", "pa": "Punjabi"}.get(lang, "Punjabi")
+    prompt = SCAN_PROMPT_TEMPLATE.format(lang_name=lang_name)
     img = payload.image_base64
     if "," in img:
         img = img.split(",", 1)[1]
     try:
-        text = await call_gemini_vision(SCAN_PROMPT, img, payload.mime_type or "image/jpeg")
+        text = await call_gemini_vision(prompt, img, payload.mime_type or "image/jpeg")
         result = extract_json(text)
         source = "gemini"
     except Exception as e:
         logger.warning(f"Gemini vision failed, using demo: {e}")
         result = random.choice(DEMO_SCANS).copy()
+        # Enrich demo with steps & yield_impact in Punjabi/Hindi/English
+        demo_steps = {
+            "pa": ["ਪ੍ਰਭਾਵਿਤ ਪੱਤੇ ਪਛਾਣੋ ਅਤੇ ਹਟਾਓ।", "ਸਪਰੇਅ ਟੈਂਕ ਤਿਆਰ ਕਰੋ — ਸਹੀ ਖੁਰਾਕ।",
+                   "ਸਵੇਰੇ ਜਾਂ ਸ਼ਾਮ ਨੂੰ ਸਪਰੇਅ ਕਰੋ, ਹਵਾ ਦੀ ਰਫ਼ਤਾਰ < 10 km/h।",
+                   "7-15 ਦਿਨਾਂ ਬਾਅਦ ਨਤੀਜਾ ਚੈੱਕ ਕਰੋ ਅਤੇ ਲੋੜ ਪੈਣ ’ਤੇ ਦੁਹਰਾਓ।"],
+            "hi": ["प्रभावित पत्तियों को पहचानें और हटाएँ।", "स्प्रे टैंक तैयार करें — सही खुराक।",
+                   "सुबह या शाम को स्प्रे करें, हवा < 10 km/h।",
+                   "7-15 दिन बाद परिणाम जाँचें और ज़रूरत पड़ने पर दोहराएँ।"],
+            "en": ["Identify and remove affected leaves.", "Prepare spray tank with correct dosage.",
+                   "Spray in early morning or evening when wind < 10 km/h.",
+                   "Inspect after 7–15 days and repeat if needed."],
+        }
+        yield_impact = {
+            "pa": "ਜੇ ਇਲਾਜ ਨਾ ਹੋਵੇ ਤਾਂ ਉਪਜ 15-30% ਤੱਕ ਘਟ ਸਕਦੀ ਹੈ।",
+            "hi": "बिना इलाज के उपज में 15-30% तक की हानि हो सकती है।",
+            "en": "Without treatment, yield loss could be 15-30%.",
+        }
+        result["steps"] = demo_steps.get(lang, demo_steps["pa"])
+        result["yield_impact"] = yield_impact.get(lang, yield_impact["pa"])
         source = "fallback"
 
     record = {
@@ -406,11 +502,16 @@ async def crop_scan(payload: ScanIn):
         "organic": result.get("organic", ""),
         "chemical": result.get("chemical", ""),
         "prevention": result.get("prevention", ""),
+        "steps": result.get("steps", []),
+        "yield_impact": result.get("yield_impact", ""),
         "is_healthy": bool(result.get("is_healthy", False)),
+        "language": lang,
         "created_at": now_iso(),
         "source": source,
     }
     await db.crop_scans.insert_one(record.copy())
+    # Attach nearby products (stored separately — not in DB to avoid bloat)
+    record["nearby"] = nearby_products(payload.village, record["disease"], lang)
     return clean(record)
 
 @api.get("/scans/{user_id}")
@@ -666,6 +767,291 @@ async def create_listing(listing: ListingIn):
 @api.delete("/listings/{listing_id}")
 async def delete_listing(listing_id: str):
     await db.marketplace_listings.update_one({"id": listing_id}, {"$set": {"active": False}})
+    return {"success": True}
+
+
+# ═══════════════════════════════════════════════════════════════
+# Voice command — intent routing via Gemini
+# ═══════════════════════════════════════════════════════════════
+VALID_ROUTES = {
+    "home": "/(tabs)/home", "market": "/(tabs)/market", "scan": "/(tabs)/scan",
+    "community": "/(tabs)/community", "profile": "/(tabs)/profile",
+    "drone": "/drone-booking", "schemes": "/schemes",
+    "learning": "/learning", "explore": "/explore", "chat": "/chat",
+    "voice": "/voice",
+}
+
+@api.post("/voice-command")
+async def voice_command(q: VoiceCommandIn):
+    lang = q.language or "pa"
+    lang_name = {"en": "English", "hi": "Hindi", "pa": "Punjabi"}.get(lang, "Punjabi")
+    prompt = (
+        "You are Kissan Sathi intent router. Classify the user's command into one of:\n"
+        f"Available routes: {', '.join(VALID_ROUTES.keys())}.\n"
+        "If the user wants to OPEN a feature/screen, return action='navigate' and route=one of the above.\n"
+        "If the user asks a farming question, return action='answer' with a short helpful answer "
+        f"({lang_name}, 2-4 sentences).\n"
+        "Respond ONLY with valid JSON: {\"action\": \"navigate|answer\", \"route\": \"<key>\", \"answer\": \"...\"}\n\n"
+        f"Farmer profile: role={q.role}, crops={', '.join(q.crops or [])}, state={q.state}.\n"
+        f"User said: \"{q.text}\""
+    )
+    try:
+        text = await call_gemini_text(prompt, want_json=True, max_tokens=400, temperature=0.3)
+        data = extract_json(text)
+        action = data.get("action", "answer")
+        route = data.get("route", "")
+        if action == "navigate" and route in VALID_ROUTES:
+            return {"source": "gemini", "action": "navigate", "route": VALID_ROUTES[route], "answer": data.get("answer", "")}
+        return {"source": "gemini", "action": "answer", "route": "", "answer": data.get("answer", text)}
+    except Exception as e:
+        logger.warning(f"Voice command failed: {e}")
+        # Simple keyword fallback
+        t = q.text.lower()
+        mapping = [
+            (["market", "mandi", "price", "ਮੰਡੀ", "मंडी", "भाव", "ਭਾਅ"], "market"),
+            (["scan", "disease", "crop doctor", "ਸਕੈਨ", "स्कैन", "बीमारी", "ਬਿਮਾਰੀ"], "scan"),
+            (["drone", "ਡਰੋਨ", "ड्रोन"], "drone"),
+            (["scheme", "yojana", "subsidy", "ਯੋਜਨਾ", "योजना", "सब्सिडी"], "schemes"),
+            (["learn", "course", "tutorial", "ਸਿੱਖ", "सिख", "कोर्स"], "learning"),
+            (["explore", "international", "foreign", "ਖੋਜ", "खोज"], "explore"),
+            (["chat", "message", "ਸੁਨੇਹਾ", "ਚੈਟ", "संदेश", "चैट"], "chat"),
+            (["community", "post", "ਸਮੁਦਾਏ", "समुदाय"], "community"),
+            (["profile", "setting", "ਪ੍ਰੋਫ਼ਾਈਲ", "प्रोफ़ाइल"], "profile"),
+        ]
+        for words, route_key in mapping:
+            if any(w in t for w in words):
+                return {"source": "fallback", "action": "navigate", "route": VALID_ROUTES[route_key], "answer": ""}
+        fallback_ans = {
+            "pa": "ਮੈਨੂੰ ਸਮਝ ਨਹੀਂ ਆਇਆ। ਤੁਸੀਂ ਕਹਿ ਸਕਦੇ ਹੋ: 'ਮੰਡੀ ਖੋਲ੍ਹੋ', 'ਫ਼ਸਲ ਸਕੈਨ ਕਰੋ', 'ਸਿੱਖੋ', 'ਖੋਜ ਕਰੋ'",
+            "hi": "समझ नहीं आया। आप कह सकते हैं: 'मंडी खोलें', 'फ़सल स्कैन', 'सिखाओ', 'खोजें'",
+            "en": "I didn't catch that. Try: 'open market', 'scan crop', 'learning', 'explore'",
+        }
+        return {"source": "fallback", "action": "answer", "route": "", "answer": fallback_ans.get(lang, fallback_ans["pa"])}
+
+
+# ═══════════════════════════════════════════════════════════════
+# Learning Hub
+# ═══════════════════════════════════════════════════════════════
+LEARNING_TOPICS = [
+    {"id": "organic-paddy", "title": "Organic Paddy Farming", "icon": "🌾", "lessons": 6, "level": "Beginner"},
+    {"id": "drip-irrigation", "title": "Drip Irrigation Setup", "icon": "💧", "lessons": 5, "level": "Intermediate"},
+    {"id": "wheat-yield", "title": "Maximize Wheat Yield", "icon": "🌿", "lessons": 7, "level": "Intermediate"},
+    {"id": "cotton-pest", "title": "Cotton IPM & Pests", "icon": "🐛", "lessons": 8, "level": "Advanced"},
+    {"id": "soil-health", "title": "Soil Health Card", "icon": "🧪", "lessons": 4, "level": "Beginner"},
+    {"id": "drone-spray", "title": "Drone Spraying Basics", "icon": "🚁", "lessons": 5, "level": "Intermediate"},
+    {"id": "dairy", "title": "Dairy Farming 101", "icon": "🐄", "lessons": 6, "level": "Beginner"},
+    {"id": "mushroom", "title": "Mushroom Farming", "icon": "🍄", "lessons": 5, "level": "Beginner"},
+    {"id": "beekeeping", "title": "Beekeeping for Income", "icon": "🐝", "lessons": 6, "level": "Intermediate"},
+    {"id": "post-harvest", "title": "Post-Harvest Handling", "icon": "📦", "lessons": 4, "level": "Beginner"},
+    {"id": "seed-treatment", "title": "Seed Treatment & Storage", "icon": "🌱", "lessons": 4, "level": "Beginner"},
+    {"id": "finance", "title": "Farm Finance & KCC Loans", "icon": "💰", "lessons": 5, "level": "Beginner"},
+]
+
+@api.get("/learning/courses")
+async def learning_courses():
+    return LEARNING_TOPICS
+
+@api.post("/learning/course-content")
+async def learning_content(p: LearningContentIn):
+    lang = p.language or "pa"
+    lang_name = {"en": "English", "hi": "Hindi", "pa": "Punjabi"}.get(lang, "Punjabi")
+    prompt = (
+        f"You are an expert agricultural educator teaching Indian farmers.\n"
+        f"Create a comprehensive mini-course on \"{p.title}\" in {lang_name} language.\n"
+        "Respond ONLY with valid JSON:\n"
+        "{\n"
+        '  "title": "course title in the target language",\n'
+        '  "summary": "2-3 sentence overview in the target language",\n'
+        '  "lessons": [\n'
+        '    {"title": "lesson 1 title", "content": "detailed 4-6 sentence lesson body with specific tips, steps, products and dosages"},\n'
+        '    {"title": "lesson 2 title", "content": "..."},\n'
+        '    ... exactly 6 lessons\n'
+        "  ],\n"
+        '  "key_tips": ["tip 1", "tip 2", "tip 3", "tip 4"]\n'
+        "}\n\n"
+        f"Keep everything practical for Indian farming, available products, Indian units (acre, quintal, ₹).\n"
+        f"Target farmer state: {p.state}. Farmer crops: {', '.join(p.crops or []) or 'mixed'}."
+    )
+    try:
+        text = await call_gemini_text(prompt, want_json=True, max_tokens=1800, temperature=0.5)
+        return {"source": "gemini", **extract_json(text)}
+    except Exception as e:
+        logger.warning(f"learning content failed: {e}")
+        # Language-specific fallback
+        packs = {
+            "pa": {
+                "title": p.title, "summary": "ਇਸ ਕੋਰਸ ਵਿੱਚ ਤੁਸੀਂ ਆਧੁਨਿਕ ਖੇਤੀ ਦੇ ਬੁਨਿਆਦੀ ਸਿਧਾਂਤ ਸਿੱਖੋਗੇ ਜੋ ਭਾਰਤੀ ਕਿਸਾਨਾਂ ਲਈ ਢੁਕਵੇਂ ਹਨ।",
+                "lessons": [
+                    {"title": "ਪਰਿਚੈ ਅਤੇ ਮਹੱਤਵ", "content": "ਇਸ ਲੈਸਨ ਵਿੱਚ ਤੁਸੀਂ ਵਿਸ਼ੇ ਦੀ ਬੁਨਿਆਦ ਅਤੇ ਇਸ ਦੇ ਲਾਭ ਸਿੱਖੋਗੇ। ਭਾਰਤੀ ਹਾਲਾਤਾਂ ਵਿੱਚ ਇਹ ਵਿਧੀ ਕਿਵੇਂ ਸਹਾਈ ਹੁੰਦੀ ਹੈ।"},
+                    {"title": "ਤਿਆਰੀ", "content": "ਖੇਤ ਦੀ ਤਿਆਰੀ, ਮਿੱਟੀ ਦੀ ਜਾਂਚ ਅਤੇ ਜ਼ਰੂਰੀ ਸਾਮਾਨ ਦੀ ਸੂਚੀ। ਬਜਟ ਅਤੇ ਸਹੂਲਤ ਅਨੁਸਾਰ ਸ਼ੁਰੂਆਤ।"},
+                    {"title": "ਅਭਿਆਸ", "content": "ਕਦਮ-ਬਾਈ-ਕਦਮ ਅਮਲ, ਸਹੀ ਖੁਰਾਕ ਅਤੇ ਸਮਾਂ। ਆਮ ਗ਼ਲਤੀਆਂ ਤੋਂ ਬਚਣਾ।"},
+                    {"title": "ਨਿਗਰਾਨੀ", "content": "ਨਤੀਜੇ ਚੈੱਕ ਕਰਨਾ, ਜ਼ਰੂਰਤ ਅਨੁਸਾਰ ਬਦਲਾਅ। ਰੋਜ਼ਾਨਾ ਨਿਗਰਾਨੀ ਦੇ ਨੁਕਤੇ।"},
+                    {"title": "ਸਮੱਸਿਆ ਹੱਲ", "content": "ਆਮ ਸਮੱਸਿਆਵਾਂ ਅਤੇ ਉਹਨਾਂ ਦੇ ਹੱਲ। ਮਾਹਰਾਂ ਨਾਲ ਸੰਪਰਕ ਕਦੋਂ ਕਰੋ।"},
+                    {"title": "ਉੱਨਤ ਟਿਪਸ", "content": "ਉਪਜ ਵਧਾਉਣ ਅਤੇ ਲਾਗਤ ਘਟਾਉਣ ਦੇ ਅਡਵਾਂਸਡ ਤਰੀਕੇ। ਪ੍ਰਯੋਗ ਕਰੋ ਅਤੇ ਨਤੀਜੇ ਸਾਂਝੇ ਕਰੋ।"},
+                ],
+                "key_tips": ["ਰੋਜ਼ਾਨਾ ਖੇਤ ਦਾ ਦੌਰਾ", "ਮਿੱਟੀ ਦੀ ਜਾਂਚ ਹਰ 6 ਮਹੀਨੇ", "ਪ੍ਰਮਾਣਿਤ ਬੀਜ ਹੀ ਵਰਤੋ", "ਰਿਕਾਰਡ ਰੱਖੋ"],
+            },
+            "hi": {
+                "title": p.title, "summary": "इस कोर्स में आप आधुनिक कृषि के मूल सिद्धांत सीखेंगे जो भारतीय किसानों के लिए उपयुक्त हैं।",
+                "lessons": [
+                    {"title": "परिचय और महत्व", "content": "इस पाठ में आप विषय की मूल बातें और इसके लाभ सीखेंगे।"},
+                    {"title": "तैयारी", "content": "खेत की तैयारी, मिट्टी परीक्षण और आवश्यक सामग्री की सूची।"},
+                    {"title": "अभ्यास", "content": "चरण-दर-चरण प्रक्रिया, सही मात्रा और समय।"},
+                    {"title": "निगरानी", "content": "परिणाम जाँचना, आवश्यकतानुसार बदलाव।"},
+                    {"title": "समस्या-समाधान", "content": "सामान्य समस्याएँ और उनके समाधान।"},
+                    {"title": "उन्नत टिप्स", "content": "उपज बढ़ाने और लागत घटाने के उन्नत तरीके।"},
+                ],
+                "key_tips": ["रोज़ खेत का निरीक्षण", "हर 6 महीने मिट्टी जाँच", "प्रमाणित बीज ही उपयोग करें", "रिकॉर्ड रखें"],
+            },
+            "en": {
+                "title": p.title, "summary": "In this course you'll learn fundamentals of modern farming tailored for Indian conditions.",
+                "lessons": [
+                    {"title": "Intro & importance", "content": "You'll learn the basics of the topic and its practical benefits for Indian farming."},
+                    {"title": "Preparation", "content": "Field preparation, soil testing and required inputs list."},
+                    {"title": "Practice", "content": "Step-by-step implementation, correct dosage and timing."},
+                    {"title": "Monitoring", "content": "Checking results and adapting as needed."},
+                    {"title": "Troubleshooting", "content": "Common issues and their fixes; when to contact experts."},
+                    {"title": "Advanced tips", "content": "Advanced techniques to increase yield and cut costs."},
+                ],
+                "key_tips": ["Daily field inspection", "Soil test every 6 months", "Only use certified seeds", "Keep records"],
+            },
+        }
+        return {"source": "fallback", **packs.get(lang, packs["pa"])}
+
+
+# ═══════════════════════════════════════════════════════════════
+# Explore International Methods
+# ═══════════════════════════════════════════════════════════════
+EXPLORE_METHODS = [
+    {"id": "israel-drip", "title": "Israeli Drip Irrigation", "country": "Israel", "flag": "🇮🇱", "tagline": "Save 60% water, boost yield 30%"},
+    {"id": "japan-sri", "title": "Japanese SRI Rice System", "country": "Japan", "flag": "🇯🇵", "tagline": "50% less water, 20% higher paddy yield"},
+    {"id": "netherlands-greenhouse", "title": "Dutch Vertical Greenhouse", "country": "Netherlands", "flag": "🇳🇱", "tagline": "Year-round crops in small spaces"},
+    {"id": "kenya-drought", "title": "Kenya Drought-Resistant Crops", "country": "Kenya", "flag": "🇰🇪", "tagline": "Farming with less than 400mm rain"},
+    {"id": "usa-precision", "title": "USA Precision Agriculture", "country": "USA", "flag": "🇺🇸", "tagline": "GPS + sensors cut input cost 25%"},
+    {"id": "china-aquaponics", "title": "China Rice-Fish Integration", "country": "China", "flag": "🇨🇳", "tagline": "Two harvests from one paddy field"},
+    {"id": "brazil-notill", "title": "Brazilian No-Till Farming", "country": "Brazil", "flag": "🇧🇷", "tagline": "Zero plowing — 40% fuel savings"},
+    {"id": "australia-dryland", "title": "Australian Dryland Wheat", "country": "Australia", "flag": "🇦🇺", "tagline": "Wheat with just 300mm rain"},
+    {"id": "denmark-organic", "title": "Denmark 100% Organic", "country": "Denmark", "flag": "🇩🇰", "tagline": "Chemical-free at scale"},
+    {"id": "vietnam-rice", "title": "Vietnam 3-Reductions Method", "country": "Vietnam", "flag": "🇻🇳", "tagline": "Less seed, water, fertilizer — same yield"},
+]
+
+@api.get("/explore/methods")
+async def explore_methods():
+    return EXPLORE_METHODS
+
+@api.post("/explore/method-content")
+async def explore_content(p: ExploreContentIn):
+    lang = p.language or "pa"
+    lang_name = {"en": "English", "hi": "Hindi", "pa": "Punjabi"}.get(lang, "Punjabi")
+    prompt = (
+        f"You are an agricultural educator. Explain the \"{p.title}\" farming method from {p.country} "
+        f"to an Indian farmer in {lang_name} language.\n"
+        "Respond ONLY with valid JSON:\n"
+        "{\n"
+        '  "title": "method title in target language",\n'
+        '  "country": "country name",\n'
+        '  "overview": "3-4 sentence overview in target language",\n'
+        '  "how_it_works": "detailed 5-7 sentence explanation of how the method works",\n'
+        '  "india_adoption": "3-4 sentences on how Indian farmers can adopt this — realistic tips, costs, subsidies",\n'
+        '  "benefits": ["benefit 1", "benefit 2", "benefit 3", "benefit 4"],\n'
+        '  "challenges": ["challenge 1", "challenge 2", "challenge 3"]\n'
+        "}\n"
+        "All text in target language except JSON keys."
+    )
+    try:
+        text = await call_gemini_text(prompt, want_json=True, max_tokens=1500, temperature=0.5)
+        return {"source": "gemini", **extract_json(text)}
+    except Exception as e:
+        logger.warning(f"explore content failed: {e}")
+        packs = {
+            "pa": {
+                "title": p.title, "country": p.country,
+                "overview": f"{p.country} ਦੀ ਇਹ ਵਿਧੀ ਦੁਨੀਆ ਭਰ ਵਿੱਚ ਮਸ਼ਹੂਰ ਹੈ ਅਤੇ ਭਾਰਤੀ ਕਿਸਾਨ ਇਸ ਤੋਂ ਬਹੁਤ ਕੁਝ ਸਿੱਖ ਸਕਦੇ ਹਨ।",
+                "how_it_works": "ਇਸ ਵਿਧੀ ਵਿੱਚ ਆਧੁਨਿਕ ਤਕਨਾਲੋਜੀ ਅਤੇ ਵਿਗਿਆਨਕ ਅਧਿਐਨ ਨੂੰ ਮਿਲਾ ਕੇ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ। ਘੱਟ ਸਰੋਤਾਂ ਨਾਲ ਵੱਧ ਉਪਜ ਪ੍ਰਾਪਤ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।",
+                "india_adoption": "ਭਾਰਤ ਵਿੱਚ ਇਸ ਨੂੰ ਅਪਣਾਉਣ ਲਈ PM-KUSUM ਅਤੇ ਹੋਰ ਸਰਕਾਰੀ ਯੋਜਨਾਵਾਂ ਦਾ ਲਾਭ ਲਿਆ ਜਾ ਸਕਦਾ ਹੈ। KVK ਨਾਲ ਸੰਪਰਕ ਕਰੋ।",
+                "benefits": ["ਵੱਧ ਉਪਜ", "ਘੱਟ ਲਾਗਤ", "ਪਾਣੀ ਦੀ ਬਚਤ", "ਟਿਕਾਊ ਖੇਤੀ"],
+                "challenges": ["ਸ਼ੁਰੂਆਤੀ ਲਾਗਤ ਜ਼ਿਆਦਾ", "ਤਕਨੀਕੀ ਸਿਖਲਾਈ ਦੀ ਲੋੜ", "ਸਥਾਨਕ ਅਨੁਕੂਲਨ"],
+            },
+            "hi": {
+                "title": p.title, "country": p.country,
+                "overview": f"{p.country} की यह विधि विश्व में प्रसिद्ध है और भारतीय किसान इससे बहुत कुछ सीख सकते हैं।",
+                "how_it_works": "इस विधि में आधुनिक तकनीक और वैज्ञानिक अनुसंधान का उपयोग होता है, जिससे कम संसाधनों में अधिक उपज मिलती है।",
+                "india_adoption": "भारत में अपनाने के लिए सरकारी योजनाओं जैसे PM-KUSUM का लाभ लें और निकटतम KVK से संपर्क करें।",
+                "benefits": ["अधिक उपज", "कम लागत", "पानी की बचत", "सतत कृषि"],
+                "challenges": ["शुरुआती लागत अधिक", "तकनीकी प्रशिक्षण आवश्यक", "स्थानीय अनुकूलन"],
+            },
+            "en": {
+                "title": p.title, "country": p.country,
+                "overview": f"This method from {p.country} is world-renowned and Indian farmers can learn a lot from it.",
+                "how_it_works": "The method combines modern technology with scientific research to achieve higher yields with fewer resources.",
+                "india_adoption": "Indian farmers can adopt via PM-KUSUM and similar subsidies. Connect with your nearest KVK for training.",
+                "benefits": ["Higher yields", "Lower costs", "Water savings", "Sustainable"],
+                "challenges": ["High initial cost", "Needs technical training", "Local adaptation"],
+            },
+        }
+        return {"source": "fallback", **packs.get(lang, packs["pa"])}
+
+
+# ═══════════════════════════════════════════════════════════════
+# Private Chat + Saved Contacts
+# ═══════════════════════════════════════════════════════════════
+def pair_key(a: str, b: str) -> str:
+    return "|".join(sorted([a, b]))
+
+@api.post("/chat/send")
+async def chat_send(m: ChatSendIn):
+    rec = {
+        "id": str(uuid.uuid4()),
+        "from_id": m.from_id, "from_name": m.from_name,
+        "to_id": m.to_id, "to_name": m.to_name or "",
+        "text": m.text, "thread_key": pair_key(m.from_id, m.to_id),
+        "created_at": now_iso(), "read": False,
+    }
+    await db.chat_messages.insert_one(rec.copy())
+    return clean(rec)
+
+@api.get("/chat/thread/{user_a}/{user_b}")
+async def chat_thread(user_a: str, user_b: str, limit: int = 100):
+    key = pair_key(user_a, user_b)
+    cur = db.chat_messages.find({"thread_key": key}, {"_id": 0}).sort("created_at", 1).limit(limit)
+    return await cur.to_list(limit)
+
+@api.get("/chat/conversations/{user_id}")
+async def chat_conversations(user_id: str):
+    """List unique conversation partners with the last message."""
+    cur = db.chat_messages.find(
+        {"$or": [{"from_id": user_id}, {"to_id": user_id}]},
+        {"_id": 0},
+    ).sort("created_at", -1)
+    msgs = await cur.to_list(500)
+    seen = {}
+    for m in msgs:
+        other_id = m["to_id"] if m["from_id"] == user_id else m["from_id"]
+        other_name = m["to_name"] if m["from_id"] == user_id else m["from_name"]
+        if other_id not in seen:
+            seen[other_id] = {"other_id": other_id, "other_name": other_name, "last_text": m["text"], "last_time": m["created_at"]}
+    return list(seen.values())
+
+@api.get("/chat/contacts/{owner_id}")
+async def chat_contacts(owner_id: str):
+    cur = db.chat_contacts.find({"owner_id": owner_id}, {"_id": 0}).sort("created_at", -1)
+    return await cur.to_list(200)
+
+@api.post("/chat/contacts")
+async def chat_contact_add(c: ContactIn):
+    rec = c.dict()
+    rec["id"] = str(uuid.uuid4())
+    rec["created_at"] = now_iso()
+    # Upsert by (owner_id, phone)
+    await db.chat_contacts.update_one(
+        {"owner_id": c.owner_id, "phone": c.phone, "country_code": c.country_code or "+91"},
+        {"$set": rec}, upsert=True,
+    )
+    return rec
+
+@api.delete("/chat/contacts/{contact_id}")
+async def chat_contact_delete(contact_id: str):
+    await db.chat_contacts.delete_one({"id": contact_id})
     return {"success": True}
 
 

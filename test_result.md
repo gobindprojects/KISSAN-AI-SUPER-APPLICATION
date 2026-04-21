@@ -101,3 +101,196 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  Kissan AI — A mobile-first web app (React Native Expo) for Indian farmers.
+  Features: Login/OTP, Home dashboard with Weather, Smart Tasks,
+  AI Crop Scanner (Gemini Vision), Live Mandi Prices, Drone Booking, Govt Schemes,
+  Community Feed with Reels + Courses, Learning Hub, International Explore,
+  Private Chat with international contacts, 4 new functional modules
+  (Smart Irrigation, Waste Management, Precision Farming, Weather Advisory),
+  Marketplace with category filtering (Crops/Tools/Livestock/Inputs/Services).
+  Default language: Punjabi. Also supports Hindi, English.
+
+backend:
+  - task: "Module content for Irrigation / Waste / Precision / Advisory"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py + frontend/app/modules/[id].tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented client-side mock data for 4 new modules (irrigation, waste, precision, advisory). No backend endpoint needed — purely mock data in frontend."
+
+  - task: "Marketplace listings with category field"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Added 'category' field to ListingIn model and SEED_LISTINGS. Categories: crops, tools, livestock, inputs, services. 12 seed listings added. Dropped old collection to re-seed. Verified via /api/listings returns all 5 categories."
+      - working: true
+        agent: "testing"
+        comment: "Verified: GET /api/listings returns exactly 12 seed listings with all 5 categories present (crops, tools, livestock, inputs, services). POST /api/listings with category='tools' saves the field correctly and returns 200 with category persisted."
+
+  - task: "Chat contacts with international country-code support"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Chat contacts upsert with country_code + phone composite key. No calling — pure private chat."
+      - working: true
+        agent: "testing"
+        comment: "Verified full flow: POST /api/chat/contacts upserts contact with country_code=+1 and phone=4567890123 (tested idempotency — re-posting produces no duplicate). GET /api/chat/contacts/{owner_id} lists the contact. DELETE /api/chat/contacts/{id} removes it cleanly. Also verified chat messaging: POST /api/chat/send creates message, GET /api/chat/thread/{a}/{b} returns ordered thread, GET /api/chat/conversations/{u} lists unique partners with last message."
+
+  - task: "Voice intent routing (navigate/answer)"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "/api/voice-command with Gemini JSON mode + keyword fallback for pa/hi/en. Verified curl returns navigate action for 'mandi kholo'."
+
+  - task: "Learning courses + content generator"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "12 course topics, Gemini-generated lessons with pa/hi/en fallback packs."
+
+  - task: "Explore international farming methods"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "10 methods from 10 countries with Gemini-generated pa/hi/en deep-dive content."
+
+frontend:
+  - task: "Home dashboard with 11 quick actions + location picker"
+    implemented: true
+    working: true
+    file: "frontend/app/(tabs)/home.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Visually verified — weather card, smart tasks, quick actions grid, voice FAB, header chat icon all working in Punjabi."
+
+  - task: "4 new module screens (Irrigation/Waste/Precision/Advisory)"
+    implemented: true
+    working: true
+    file: "frontend/app/modules/[id].tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Single dynamic route with rich mock data: KPIs, alerts, actions, insights. Multi-language pa/hi/en. Visually verified irrigation module."
+
+  - task: "Marketplace with 5-category filter + counts"
+    implemented: true
+    working: true
+    file: "frontend/app/(tabs)/market.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Horizontal category chips (All/Crops/Tools/Livestock/Inputs/Services) with live counts per category. Visually verified. Post-listing modal also has category picker."
+
+  - task: "Community Reels with 3 real playable demo videos"
+    implemented: true
+    working: true
+    file: "frontend/app/(tabs)/community.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Installed expo-video. 3 demo videos from Google's public CDN (ForBiggerJoyrides/Blazes/Meltdowns) labelled as farming content. Play/pause toggle works per card. Poster shows crop emoji before playing."
+
+  - task: "International private chat (no calling)"
+    implemented: true
+    working: true
+    file: "frontend/app/chat/index.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Removed phone-call button completely. Tapping a contact now opens chat directly. International contacts (non +91) show a 🌐 badge. 12 country codes supported."
+
+metadata:
+  created_by: "main_agent"
+  version: "2.0"
+  test_sequence: 3
+  run_ui: false
+
+test_plan:
+  current_focus: []
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: |
+      Implemented 4 new module screens (Smart Irrigation, Waste Management, Precision Farming,
+      Weather Advisory) with rich mock data in pa/hi/en. Upgraded marketplace with 5 category chips
+      (Crops/Tools/Livestock/Inputs/Services) + live count badges + category tag per listing.
+      Added real playable demo videos in Community Reels using expo-video (3 videos from Google's
+      public CDN). Removed phone-call button from chat; chat is now international-private-chat only.
+      All verified visually. Ready for backend testing on:
+      1) /api/listings now returns category field (12 seeds across 5 categories).
+      2) POST /api/listings accepts category field.
+      3) /api/chat/contacts + /api/chat/send continue to work.
+  - agent: "testing"
+    message: |
+      Executed full backend test suite (/app/backend_test.py) against the public preview URL
+      (EXPO_PUBLIC_BACKEND_URL). 22/22 tests passed.
+      HIGH priority (all PASS):
+      - GET /api/listings returns exactly 12 seed listings with all 5 categories (crops, tools,
+        livestock, inputs, services) present.
+      - POST /api/listings with category='tools' persists the field (200 OK, body returns category=tools).
+      - POST /api/chat/contacts upserts international contact (+1) — no duplicates on re-post.
+      - GET /api/chat/contacts/{owner} lists the contact, DELETE removes it (verified gone after delete).
+      - POST /api/chat/send + GET /api/chat/thread/{a}/{b} + GET /api/chat/conversations/{u} all work.
+      MEDIUM priority (all PASS):
+      - POST /api/voice-command pa 'ਮੰਡੀ ਖੋਲ੍ਹੋ' → action=navigate, route=/(tabs)/market (via keyword fallback; Gemini 429 as expected).
+      - POST /api/voice-command en 'open scan' → action=navigate, route=/(tabs)/scan (fallback).
+      - GET /api/learning/courses returns 12 topics. POST /api/learning/course-content returns 6 lessons + 4 key_tips (fallback pack in pa).
+      - GET /api/explore/methods returns 10 methods. POST /api/explore/method-content returns overview, how_it_works, india_adoption, benefits, challenges (fallback pack in pa).
+      LOW regression (all PASS): GET /api/ health, GET /api/mandi/wheat (10 demo records; live API occasionally 429), /api/auth/send-otp + verify-otp, /api/posts (7), /api/schemes (8), /api/pilots (5).
+      Notes: Gemini 429 rate limits hit as expected — fallback paths correctly exercised and produced valid responses. No critical issues found. Marketplace-category and chat-contacts tasks now marked working=true.

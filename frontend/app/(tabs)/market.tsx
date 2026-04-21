@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Search, TrendingUp, TrendingDown, X, Plus, Store, Wheat } from 'lucide-react-native';
+import { Search, TrendingUp, TrendingDown, X, Plus, Store, Wheat, Wrench, Beef, FlaskConical, HeartHandshake, Grid3x3 } from 'lucide-react-native';
 import Svg, { Polyline } from 'react-native-svg';
 import { useStore } from '../../src/store';
 import { api } from '../../src/api';
@@ -202,7 +202,19 @@ function ListingsTab() {
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ type: 'B2B', crop: '', qty: '', price: '', description: '', grade: '' });
+  const [form, setForm] = useState({ type: 'B2B', category: 'crops', crop: '', qty: '', price: '', description: '', grade: '' });
+  const [category, setCategory] = useState('all');
+
+  const CATEGORIES: { key: string; label: string; Icon: any; emoji: string }[] = [
+    { key: 'all', label: t('market.catAll'), Icon: Grid3x3, emoji: '🛒' },
+    { key: 'crops', label: t('market.catCrops'), Icon: Wheat, emoji: '🌾' },
+    { key: 'tools', label: t('market.catTools'), Icon: Wrench, emoji: '🚜' },
+    { key: 'livestock', label: t('market.catLivestock'), Icon: Beef, emoji: '🐄' },
+    { key: 'inputs', label: t('market.catInputs'), Icon: FlaskConical, emoji: '🧪' },
+    { key: 'services', label: t('market.catServices'), Icon: HeartHandshake, emoji: '🤝' },
+  ];
+
+  const CAT_EMOJI: Record<string, string> = { crops: '🌾', tools: '🚜', livestock: '🐄', inputs: '🧪', services: '🤝' };
 
   const load = async () => {
     setLoading(true);
@@ -219,24 +231,32 @@ function ListingsTab() {
 
   const submit = async () => {
     if (!form.crop.trim() || !form.qty.trim() || !form.price.trim()) {
-      Alert.alert('Missing fields', 'Crop, quantity and price are required');
+      Alert.alert('Missing fields', 'Name, quantity and price are required');
       return;
     }
     try {
       await api.createListing({
         seller_id: user?.id || 'anon',
         seller_name: user?.name || 'Anonymous',
-        type: form.type, crop: form.crop, qty: form.qty,
+        type: form.type, category: form.category,
+        crop: form.crop, qty: form.qty,
         price: form.price, description: form.description,
         grade: form.grade, village: user?.village || '',
       });
       setShowForm(false);
-      setForm({ type: 'B2B', crop: '', qty: '', price: '', description: '', grade: '' });
+      setForm({ type: 'B2B', category: 'crops', crop: '', qty: '', price: '', description: '', grade: '' });
       await load();
     } catch (e: any) {
       Alert.alert('Failed', e.message);
     }
   };
+
+  const filtered = category === 'all' ? listings : listings.filter((l) => (l.category || 'crops') === category);
+  const counts: Record<string, number> = { all: listings.length };
+  listings.forEach((l) => {
+    const c = l.category || 'crops';
+    counts[c] = (counts[c] || 0) + 1;
+  });
 
   return (
     <>
@@ -246,21 +266,46 @@ function ListingsTab() {
           <Text style={styles.postBtnText}>{t('market.postListing')}</Text>
         </TouchableOpacity>
 
+        {/* Category chips */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: spacing.md }} contentContainerStyle={{ gap: 8 }}>
+          {CATEGORIES.map((c) => (
+            <TouchableOpacity
+              key={c.key}
+              style={[styles.catChip, category === c.key && styles.catChipActive]}
+              onPress={() => setCategory(c.key)}
+              testID={`cat-chip-${c.key}`}
+            >
+              <Text style={styles.catEmoji}>{c.emoji}</Text>
+              <Text style={[styles.catChipText, category === c.key && { color: '#fff' }]}>{c.label}</Text>
+              {(counts[c.key] || 0) > 0 && (
+                <View style={[styles.catCount, category === c.key && { backgroundColor: '#ffffff33' }]}>
+                  <Text style={[styles.catCountText, category === c.key && { color: '#fff' }]}>{counts[c.key] || 0}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
         {loading ? (
           <ActivityIndicator color={colors.primary} size="large" style={{ marginTop: 40 }} />
-        ) : listings.length === 0 ? (
+        ) : filtered.length === 0 ? (
           <Text style={styles.empty}>{t('market.listingsEmpty')}</Text>
         ) : (
-          listings.map((l) => (
+          filtered.map((l) => (
             <View key={l.id} style={styles.listingCard} testID={`listing-${l.id}`}>
               <View style={styles.listingHeader}>
-                <View style={[styles.listingTypeTag, { backgroundColor: l.type === 'B2B' ? colors.primary : colors.info }]}>
-                  <Text style={styles.listingTypeText}>{l.type}</Text>
+                <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+                  <View style={[styles.listingTypeTag, { backgroundColor: l.type === 'B2B' ? colors.primary : colors.info }]}>
+                    <Text style={styles.listingTypeText}>{l.type}</Text>
+                  </View>
+                  <View style={styles.catTag}>
+                    <Text style={styles.catTagText}>{CAT_EMOJI[l.category || 'crops']} {t(`market.cat${(l.category || 'crops').charAt(0).toUpperCase() + (l.category || 'crops').slice(1)}`)}</Text>
+                  </View>
                 </View>
                 <Text style={styles.listingPrice}>{l.price}</Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
-                <Wheat color={colors.primary} size={18} />
+                <Text style={{ fontSize: 18 }}>{CAT_EMOJI[l.category || 'crops']}</Text>
                 <Text style={styles.listingCrop}>{l.crop}</Text>
               </View>
               <Text style={styles.listingMeta}>
@@ -295,8 +340,21 @@ function ListingsTab() {
                   </TouchableOpacity>
                 ))}
               </View>
+              <Text style={styles.inputLabel}>{t('market.category')}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} style={{ marginBottom: 12 }}>
+                {CATEGORIES.filter((c) => c.key !== 'all').map((c) => (
+                  <TouchableOpacity
+                    key={c.key}
+                    style={[styles.catChip, form.category === c.key && styles.catChipActive]}
+                    onPress={() => setForm({ ...form, category: c.key })}
+                  >
+                    <Text style={styles.catEmoji}>{c.emoji}</Text>
+                    <Text style={[styles.catChipText, form.category === c.key && { color: '#fff' }]}>{c.label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
               <Text style={styles.inputLabel}>{t('market.crop')}</Text>
-              <TextInput style={styles.input} value={form.crop} onChangeText={(v) => setForm({ ...form, crop: v })} placeholder="Wheat / Tractor / ..." placeholderTextColor={colors.textTertiary} testID="listing-crop" />
+              <TextInput style={styles.input} value={form.crop} onChangeText={(v) => setForm({ ...form, crop: v })} placeholder="Wheat / Tractor / Buffalo..." placeholderTextColor={colors.textTertiary} testID="listing-crop" />
               <Text style={styles.inputLabel}>{t('market.qty')}</Text>
               <TextInput style={styles.input} value={form.qty} onChangeText={(v) => setForm({ ...form, qty: v })} placeholder="120 qtl" placeholderTextColor={colors.textTertiary} testID="listing-qty" />
               <Text style={styles.inputLabel}>{t('market.price')}</Text>
